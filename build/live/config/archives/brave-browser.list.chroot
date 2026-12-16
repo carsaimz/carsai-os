@@ -2,6 +2,9 @@
 ## User request: ship "Chrome (or Brave)" out of the box; Brave is the
 ## Chromium browser with an official Debian repository.
 ##
-## The signing key is shipped in the includes tree:
+## HTTP instead of HTTPS: the fresh debootstrap chroot has no
+## ca-certificates yet when apt updates the external repo (the ISO mirrors
+## use plain HTTP for the same reason). Authenticity is guaranteed by the
+## signed InRelease file, verified with the shipped keyring:
 ##   /usr/share/keyrings/brave-browser-archive-keyring.gpg
-deb [arch=amd64 signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg] https://brave-browser-apt-release.s3.brave.com/ stable main
+deb [arch=amd64 signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg] http://brave-browser-apt-release.s3.brave.com/ stable main

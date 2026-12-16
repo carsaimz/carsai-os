@@ -6,12 +6,12 @@
 ### Browser: Brave (Chromium-based, privacy-first)
 brave-browser
 
-### Office suite: LibreOffice Writer/Calc/Impress with PT + EN UI
+### Office suite: LibreOffice Writer/Calc/Impress (EN is the default UI,
+### PT-PT translation included)
 libreoffice-writer
 libreoffice-calc
 libreoffice-impress
-libreoffice-l10n-pt-pt
-libreoffice-l10n-en-us
+libreoffice-l10n-pt
 
 ### Media + system care (vital tools, Mint/Zorin-style)
 vlc

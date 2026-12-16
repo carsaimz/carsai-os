@@ -38,15 +38,16 @@ setup() {
         KEY=""
         MODEL="$DEFAULT_MODEL"
         if have yad; then
-                FORM=$(yad --form --title="Carsai AI - Provedor online" \
+                if ! FORM=$(yad --form --title="Carsai AI - Provedor online" \
                         --window-icon=carsai-os \
                         --text="Qualquer endpoint compativel com OpenAI (chat/completions).\nExemplos de URL:\n  OpenAI:     https://api.openai.com/v1/chat/completions\n  OpenRouter: https://openrouter.ai/api/v1/chat/completions\n  Groq:       https://api.groq.com/openai/v1/chat/completions\n  Gemini:     https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" \
                         --field="URL":TXT "$URL" \
                         --field="Chave de API":H "" \
                         --field="Modelo":TXT "$MODEL" \
                         --button="gtk-cancel!Cancelar:1" --button="gtk-ok!Guardar:0" \
-                        --width=560 2>/dev/null)
-                [ $? -eq 0 ] || return 1
+                        --width=560 2>/dev/null); then
+                        return 1
+                fi
                 URL=$(printf '%s\n' "$FORM" | cut -d'|' -f1)
                 KEY=$(printf '%s\n' "$FORM" | cut -d'|' -f2)
                 MODEL=$(printf '%s\n' "$FORM" | cut -d'|' -f3)
@@ -116,8 +117,11 @@ offline() {
         case "${1:-}" in
         install)
                 if command -v carsai-appstore >/dev/null 2>&1; then
-                        carsai-appstore --install ollama --quiet && log "Ollama instalado." ||
+                        if carsai-appstore --install ollama --quiet; then
+                                log "Ollama instalado."
+                        else
                                 die "instalacao do Ollama falhou (rede?)."
+                        fi
                 else
                         die "carsai-appstore nao encontrado."
                 fi
