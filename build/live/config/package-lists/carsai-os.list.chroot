@@ -70,9 +70,23 @@ wmctrl
 ### Web browser
 firefox-esr
 
-### Fonts: identity (JetBrains Mono) + coverage (Noto)
+### Fonts: identity (JetBrains Mono) + full script coverage (CJK, emoji)
 fonts-noto-core
+fonts-noto-cjk
+fonts-noto-color-emoji
 fonts-jetbrains-mono
+
+### Localization: every locale precompiled - all languages and timezones
+### work out of the box (Calamares locale/keyboard pages pick any).
+locales-all
+
+### Touch, stylus and tablet mode support
+onboard
+xserver-xorg-input-wacom
+libinput-tools
+
+### Dialog toolkit for the install assistant and system wizards
+yad
 
 ### Memory management for low-RAM machines
 zram-tools
