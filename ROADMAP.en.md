@@ -59,7 +59,7 @@ Last updated: 2026-12-16
 | --- | --- | --- |
 | **v0.1.0-alpha** | First public ISO: Windows+hacker shell, Wine, statusbar, themes | ✅ released ([release](https://github.com/carsaimz/carsai-os/releases/tag/v0.1.0-alpha)) |
 | **v0.1.1-alpha** | Calamares installer, `carsai-update`, `carsai-doctor`, revised RAM targets | ✅ released ([release](https://github.com/carsaimz/carsai-os/releases/tag/v0.1.1-alpha)) |
-| **v0.1.2-alpha** | Install assistant (scan + optional features), centred Win11 dock, tablet mode/touch, Android 10 (Waydroid 17.1), all languages/zones, icon theme, xfwm4 HUD, bilingual docs, apps + AI (Brave, LibreOffice, GitHub app store, online/offline AI hub) | 🚧 implemented on `main`; release uploading (workflow fixed with retries) |
+| **v0.1.2-alpha** | Install assistant (scan + optional features), centred Win11 dock, tablet mode/touch, Android 10 (Waydroid 17.1), all languages/zones, icon theme, xfwm4 HUD, bilingual docs, apps + AI (Brave, LibreOffice, GitHub app store, online/offline AI hub) | ✅ released ([release](https://github.com/carsaimz/carsai-os/releases/tag/v0.1.2-alpha)) |
 | **v0.2.0-alpha** | Tested installer (BIOS+UEFI), idle measurement in a 2 GB VM, services tuning | 📋 planned |
 | **v0.1.0-beta** | Phase 5 closed: real hardware ≥ 2 machines, user docs, public release with checksums | 📋 planned |
 | **1.0** | First stable for the general public (Debian base of the time) | 🔭 vision |
