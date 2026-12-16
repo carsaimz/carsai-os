@@ -5,8 +5,9 @@
 # from the applications menu ("Configurar o Carsai OS" / "Carsai Setup").
 #
 # Features: android (Android 10 via Waydroid), nvidia (proprietary driver),
-# printers (CUPS), office (LibreOffice), dev (gcc/python/node), touch
-# (tablet mode: on-screen keyboard, bigger panels).
+# printers (CUPS), dev (gcc/python/node), touch (tablet mode), ai_offline
+# (Ollama engine), opencode and artcraft (GitHub app store).
+# Brave browser and LibreOffice already ship inside the ISO.
 #
 # The feature list comes from /etc/carsai/features.json, written by the
 # install assistant (carsai-install-assistant) during installation. If the
@@ -108,12 +109,30 @@ if is_on printers; then
         fi
 fi
 
-if is_on office; then
-        mark_step "Office: instalando LibreOffice (PT/EN)..."
-        if run_root 'DEBIAN_FRONTEND=noninteractive apt-get install -y libreoffice libreoffice-l10n-pt libreoffice-l10n-en-us'; then
-                mark_step "Office: LibreOffice instalado."
+if is_on ai_offline; then
+        mark_step "IA offline: instalando Ollama (descarga ~1.6 GB)..."
+        if /usr/local/bin/carsai-appstore --install ollama --quiet; then
+                mark_step "IA offline: Ollama instalado; use 'Carsai AI' no menu para descarregar modelos."
         else
-                mark_step "AVISO: instalacao do LibreOffice falhou."
+                mark_step "AVISO: instalacao do Ollama falhou (rede/disco?). Veja /var/log/carsai-appstore.log"
+        fi
+fi
+
+if is_on opencode; then
+        mark_step "OpenCode: instalando agente de codigo com IA..."
+        if /usr/local/bin/carsai-appstore --install opencode --quiet; then
+                mark_step "OpenCode instalado (comando: opencode)."
+        else
+                mark_step "AVISO: instalacao do OpenCode falhou."
+        fi
+fi
+
+if is_on artcraft; then
+        mark_step "ArtCraft: instalando suite de criacao..."
+        if /usr/local/bin/carsai-appstore --install artcraft --quiet; then
+                mark_step "ArtCraft instalado."
+        else
+                mark_step "AVISO: instalacao do ArtCraft falhou."
         fi
 fi
 

@@ -4,7 +4,8 @@
 # Step 1: scans the PC (CPU, RAM, disk, GPU, firmware, touchscreen, pen,
 #         battery, network) and shows the report.
 # Step 2: lets the user enable/disable optional features (Android 10,
-#         NVIDIA driver, printers, Office, dev tools, tablet mode).
+#         NVIDIA driver, printers, dev tools, tablet mode, offline AI,
+#         OpenCode, ArtCraft).
 # Step 3: saves the choices to /tmp/carsai-features.json and hands over to
 #         the Calamares disk installer. carsai-setup (first login) applies
 #         the selected features on the installed system.
@@ -98,8 +99,10 @@ if [ "$have_yad" -eq 1 ]; then
                 "$PRE_NVIDIA" "NVIDIA" "Driver proprietario (detectado GPU NVIDIA: $GPU_NVIDIA)" \
                 "FALSE" "Android 10 (Waydroid)" "Apps Android 10 em janela; recomendado 4 GB+ de RAM" \
                 "FALSE" "Impressoras" "CUPS, configurador grafico e drivers comuns" \
-                "FALSE" "Office" "LibreOffice com traducao PT/EN" \
                 "FALSE" "Ferramentas de desenvolvimento" "gcc/make, Python, Node.js" \
+                "FALSE" "IA offline (Ollama)" "Motor de modelos locais; descarrega ~1.6 GB no primeiro arranque" \
+                "FALSE" "OpenCode (IA de codigo)" "Agente de codificacao com IA do GitHub (~14 MB)" \
+                "FALSE" "ArtCraft (criacao)" "Suite de criacao para artistas, do GitHub (~48 MB)" \
                 2>/dev/null)"
         rc=$?
         if [ "$rc" -ne 0 ]; then
@@ -114,12 +117,15 @@ if [ "$have_yad" -eq 1 ]; then
         F_NVIDIA="$(feat_on 'NVIDIA')"
         F_ANDROID="$(feat_on 'Android 10')"
         F_PRINTERS="$(feat_on 'Impressoras')"
-        F_OFFICE="$(feat_on 'Office')"
         F_DEV="$(feat_on 'Ferramentas')"
+        F_AI="$(feat_on 'IA offline')"
+        F_OPENCODE="$(feat_on 'OpenCode')"
+        F_ARTCRAFT="$(feat_on 'ArtCraft')"
 else
         log "yad nao disponivel; usando valores predefinidos (tudo desativado)."
         F_TOUCH=FALSE F_NVIDIA=FALSE F_ANDROID=FALSE
-        F_PRINTERS=FALSE F_OFFICE=FALSE F_DEV=FALSE
+        F_PRINTERS=FALSE F_DEV=FALSE
+        F_AI=FALSE F_OPENCODE=FALSE F_ARTCRAFT=FALSE
 fi
 
 # ------------------------------------------------------------- JSON -------
@@ -141,8 +147,10 @@ esc() { printf '%s' "$1" | sed 's/"/\\"/g'; }
         printf '  "features": {\n'
         printf '    "touch": %s, "nvidia": %s, "android": %s,\n' \
                 "$(jbool "$F_TOUCH")" "$(jbool "$F_NVIDIA")" "$(jbool "$F_ANDROID")"
-        printf '    "printers": %s, "office": %s, "dev": %s\n' \
-                "$(jbool "$F_PRINTERS")" "$(jbool "$F_OFFICE")" "$(jbool "$F_DEV")"
+        printf '    "printers": %s, "dev": %s,\n' \
+                "$(jbool "$F_PRINTERS")" "$(jbool "$F_DEV")"
+        printf '    "ai_offline": %s, "opencode": %s, "artcraft": %s\n' \
+                "$(jbool "$F_AI")" "$(jbool "$F_OPENCODE")" "$(jbool "$F_ARTCRAFT")"
         printf '  }\n'
         printf '}\n'
 } > "$FEATURES_JSON"
