@@ -1,0 +1,7 @@
+## Carsai OS - Brave browser (Chromium-based, privacy-first).
+## User request: ship "Chrome (or Brave)" out of the box; Brave is the
+## Chromium browser with an official Debian repository.
+##
+## The signing key is shipped in the includes tree:
+##   /usr/share/keyrings/brave-browser-archive-keyring.gpg
+deb [arch=amd64 signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg] https://brave-browser-apt-release.s3.brave.com/ stable main

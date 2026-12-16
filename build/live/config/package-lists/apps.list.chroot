@@ -1,0 +1,26 @@
+## Carsai OS - preinstalled application stack.
+## Out of the box: Brave browser, LibreOffice (PT/EN), VLC, disk/backup/
+## firewall tools (Zorin/Mint-style essentials) and the runtimes used by
+## the GitHub app store (carsai-appstore) and the AI stack (carsai-ai).
+
+### Browser: Brave (Chromium-based, privacy-first)
+brave-browser
+
+### Office suite: LibreOffice Writer/Calc/Impress with PT + EN UI
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-l10n-pt-pt
+libreoffice-l10n-en-us
+
+### Media + system care (vital tools, Mint/Zorin-style)
+vlc
+gparted
+timeshift
+gufw
+flatpak
+p7zip-full
+
+### Runtimes for carsai-appstore / carsai-ai (JSON handling, tar.zst)
+python3
+zstd
