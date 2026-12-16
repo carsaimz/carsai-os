@@ -39,9 +39,8 @@ diferenciador, sem inflar a meta de leveza.
 | **Carsai OS** | Nome do produto principal (a distribuição) |
 | Prefixo `Carsai-*` | Componentes individuais (temas, scripts, pacotes) |
 
-O prefixo é a identidade; o sufixo pode variar consoante o contexto. Isto dá
-liberdade para criar, no futuro, sub-projectos relacionados
-(ex.: *Carsai Studio*, *Carsai Mobile Tools*) sem fragmentar a marca.
+Este padrão mantém a nomenclatura consistente entre os componentes do
+projecto.
 
 ## 1.3 Público-alvo
 

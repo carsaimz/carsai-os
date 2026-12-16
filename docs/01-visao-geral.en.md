@@ -38,9 +38,7 @@ lightness targets.
 | **Carsai OS** | Name of the main product (the distribution) |
 | Prefix `Carsai-*` | Individual components (themes, scripts, packages) |
 
-The prefix is the identity; the suffix may vary depending on the context. This
-gives freedom to create related sub-projects in the future
-(e.g. *Carsai Studio*, *Carsai Mobile Tools*) without fragmenting the brand.
+This pattern keeps component naming consistent across the project.
 
 ## 1.3 Target audience
 
