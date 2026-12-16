@@ -100,7 +100,7 @@ if [ "$have_yad" -eq 1 ]; then
                 "FALSE" "Impressoras" "CUPS, configurador grafico e drivers comuns" \
                 "FALSE" "Office" "LibreOffice com traducao PT/EN" \
                 "FALSE" "Ferramentas de desenvolvimento" "gcc/make, Python, Node.js" \
-                >/dev/null 2>&1)"
+                2>/dev/null)"
         rc=$?
         if [ "$rc" -ne 0 ]; then
                 log "cancelado pelo utilizador."
