@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# carsai-install-assistant - the Carsai OS install assistant.
+#
+# Step 1: scans the PC (CPU, RAM, disk, GPU, firmware, touchscreen, pen,
+#         battery, network) and shows the report.
+# Step 2: lets the user enable/disable optional features (Android 10,
+#         NVIDIA driver, printers, Office, dev tools, tablet mode).
+# Step 3: saves the choices to /tmp/carsai-features.json and hands over to
+#         the Calamares disk installer. carsai-setup (first login) applies
+#         the selected features on the installed system.
+#
+# Usage:
+#   carsai-install-assistant              scan + choose + launch installer
+#   carsai-install-assistant --choose-only   scan + choose, save JSON, exit
+#                                            (used by carsai-setup)
+set -u
+
+FEATURES_JSON=/tmp/carsai-features.json
+MODE="${1:-install}"
+
+log() { printf '[carsai-assistant] %s\n' "$*"; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# ------------------------------------------------------------- scan ------
+SCAN_CPU="$(sed -n 's/^model name[[:space:]]*: *//p' /proc/cpuinfo | head -1)"
+[ -n "$SCAN_CPU" ] || SCAN_CPU="unknown"
+SCAN_CORES="$(nproc 2>/dev/null || echo '?')"
+SCAN_RAM_MB="$(awk '/MemTotal/ {printf "%d", $2/1024}' /proc/meminfo)"
+SCAN_RAM_GB=$(( SCAN_RAM_MB / 1024 ))
+SCAN_DISK="$(lsblk -dn -o SIZE -e 7,11 2>/dev/null | sort -hr | head -1 | tr -d ' ')"
+[ -n "$SCAN_DISK" ] || SCAN_DISK="unknown"
+SCAN_GPU="$(lspci 2>/dev/null | grep -iE 'vga|3d controller|display controller' | head -2 | cut -c9- | tr '\n' ' ')"
+[ -n "$SCAN_GPU" ] || SCAN_GPU="unknown"
+if [ -d /sys/firmware/efi ]; then SCAN_FW="UEFI"; else SCAN_FW="BIOS (legacy)"; fi
+SCAN_TOUCH="$(xinput list --name-only 2>/dev/null | grep -ic touchscreen || true)"
+SCAN_PEN="$(xinput list --name-only 2>/dev/null | grep -icE 'pen|stylus' || true)"
+SCAN_BAT="no"
+for _ps in /sys/class/power_supply/BAT*; do
+        [ -e "$_ps" ] && SCAN_BAT="yes"
+done
+SCAN_NET="no"
+if have curl && curl -fsSI --max-time 4 http://deb.debian.org >/dev/null 2>&1; then
+        SCAN_NET="yes"
+fi
+GPU_NVIDIA="no"
+if lspci 2>/dev/null | grep -qi nvidia; then
+        GPU_NVIDIA="yes"
+fi
+
+# ------------------------------------------------- pre-checked toggles ----
+PRE_TOUCH=FALSE
+[ "$SCAN_TOUCH" -gt 0 ] && PRE_TOUCH=TRUE
+PRE_NVIDIA=FALSE
+[ "$GPU_NVIDIA" = "yes" ] && PRE_NVIDIA=TRUE
+
+# ------------------------------------------------------------- dialogs ----
+have_yad=0
+have yad && have_yad=1
+
+if [ "$have_yad" -eq 1 ]; then
+        SUMMARY_FILE="$(mktemp)"
+        {
+                printf 'Carsai OS - assistente de instalacao\n'
+                printf '====================================\n\n'
+                printf 'CPU ....... %s (%s nucleos)\n' "$SCAN_CPU" "$SCAN_CORES"
+                printf 'RAM ....... %s GB\n' "$SCAN_RAM_GB"
+                printf 'Disco ..... %s (maior disco detetado)\n' "$SCAN_DISK"
+                printf 'GPU ....... %s\n' "$SCAN_GPU"
+                printf 'Firmware .. %s\n' "$SCAN_FW"
+                printf 'Touch ..... %s    Caneta: %s\n' \
+                        "$([ "$SCAN_TOUCH" -gt 0 ] && echo sim || echo nao)" \
+                        "$([ "$SCAN_PEN" -gt 0 ] && echo sim || echo nao)"
+                printf 'Bateria ... %s\n' "$SCAN_BAT"
+                printf 'Rede ...... %s\n\n' "$SCAN_NET"
+                printf 'A seguir: escolha os recursos opcionais.\n'
+                printf 'Tudo o que escolher sera configurado no primeiro arranque.\n'
+        } > "$SUMMARY_FILE"
+
+        yad --title="Carsai OS - Assistente de instalacao" \
+                --window-icon=carsai-os \
+                --text-info --filename="$SUMMARY_FILE" \
+                --fontname="JetBrains Mono 10" --width=640 --height=420 \
+                --button="gtk-ok!Continuar:0" --button="gtk-cancel!Cancelar:1" \
+                >/dev/null 2>&1
+        rc=$?
+        rm -f "$SUMMARY_FILE"
+        if [ "$rc" -ne 0 ]; then
+                log "cancelado pelo utilizador."
+                exit 1
+        fi
+
+        CHOICES="$(yad --list --checklist --width=680 --height=420 \
+                --title="Carsai OS - Recursos opcionais" \
+                --window-icon=carsai-os \
+                --text="Ative ou desative os recursos opcionais.\nSugestoes pre-selecionadas vieram da analise do seu PC." \
+                --column="ATIVO":CHK --column="Recurso":TEXT --column="Detalhes":TEXT \
+                "$PRE_TOUCH" "Modo tablet / touch" "Teclado no ecran, paineis maiores, suporte a caneta" \
+                "$PRE_NVIDIA" "NVIDIA" "Driver proprietario (detectado GPU NVIDIA: $GPU_NVIDIA)" \
+                "FALSE" "Android 10 (Waydroid)" "Apps Android 10 em janela; recomendado 4 GB+ de RAM" \
+                "FALSE" "Impressoras" "CUPS, configurador grafico e drivers comuns" \
+                "FALSE" "Office" "LibreOffice com traducao PT/EN" \
+                "FALSE" "Ferramentas de desenvolvimento" "gcc/make, Python, Node.js" \
+                >/dev/null 2>&1)"
+        rc=$?
+        if [ "$rc" -ne 0 ]; then
+                log "cancelado pelo utilizador."
+                exit 1
+        fi
+
+        feat_on() {
+                printf '%s\n' "$CHOICES" | grep -F -- "$1" | cut -d'|' -f1 | head -1
+        }
+        F_TOUCH="$(feat_on 'Modo tablet')"
+        F_NVIDIA="$(feat_on 'NVIDIA')"
+        F_ANDROID="$(feat_on 'Android 10')"
+        F_PRINTERS="$(feat_on 'Impressoras')"
+        F_OFFICE="$(feat_on 'Office')"
+        F_DEV="$(feat_on 'Ferramentas')"
+else
+        log "yad nao disponivel; usando valores predefinidos (tudo desativado)."
+        F_TOUCH=FALSE F_NVIDIA=FALSE F_ANDROID=FALSE
+        F_PRINTERS=FALSE F_OFFICE=FALSE F_DEV=FALSE
+fi
+
+# ------------------------------------------------------------- JSON -------
+jbool() {
+        if [ "$1" = "TRUE" ]; then printf true; else printf false; fi
+}
+esc() { printf '%s' "$1" | sed 's/"/\\"/g'; }
+
+{
+        printf '{\n'
+        printf '  "scan": {\n'
+        printf '    "cpu": "%s", "cores": "%s", "ram_gb": "%s", "disk": "%s",\n' \
+                "$(esc "$SCAN_CPU")" "$SCAN_CORES" "$SCAN_RAM_GB" "$(esc "$SCAN_DISK")"
+        printf '    "gpu": "%s", "firmware": "%s",\n' \
+                "$(esc "$SCAN_GPU")" "$SCAN_FW"
+        printf '    "touchscreen": "%s", "pen": "%s", "battery": "%s", "network": "%s"\n' \
+                "$SCAN_TOUCH" "$SCAN_PEN" "$SCAN_BAT" "$SCAN_NET"
+        printf '  },\n'
+        printf '  "features": {\n'
+        printf '    "touch": %s, "nvidia": %s, "android": %s,\n' \
+                "$(jbool "$F_TOUCH")" "$(jbool "$F_NVIDIA")" "$(jbool "$F_ANDROID")"
+        printf '    "printers": %s, "office": %s, "dev": %s\n' \
+                "$(jbool "$F_PRINTERS")" "$(jbool "$F_OFFICE")" "$(jbool "$F_DEV")"
+        printf '  }\n'
+        printf '}\n'
+} > "$FEATURES_JSON"
+
+log "escolhas guardadas em $FEATURES_JSON"
+
+if [ "$MODE" = "--choose-only" ]; then
+        exit 0
+fi
+
+# ------------------------------------------------------ launch installer --
+if have pkexec; then
+        exec pkexec calamares
+elif have sudo; then
+        exec sudo calamares
+else
+        exec calamares
+fi

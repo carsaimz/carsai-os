@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Carsai Setup (first login)
+Comment=Applies the optional features chosen during installation
+Exec=/usr/local/bin/carsai-setup --autostart
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

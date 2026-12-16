@@ -1,0 +1,25 @@
+#!/bin/sh
+# carsai-features-apply - Calamares shellprocess helper.
+#
+# Copies the install assistant's choices (/tmp/carsai-features.json in the
+# live session) into the freshly installed system, so that carsai-setup can
+# apply them at first login. Called by /etc/calamares/modules/
+# carsai-features.conf with ${ROOT} as argument.
+set -u
+
+ROOT_DIR="${1:-}"
+SRC=/tmp/carsai-features.json
+
+case "$ROOT_DIR" in
+	/*) ;;
+	*)
+		exit 0
+		;;
+esac
+
+[ -f "$SRC" ] || exit 0
+
+install -d -m 0755 "$ROOT_DIR/etc/carsai" || exit 0
+install -m 0644 "$SRC" "$ROOT_DIR/etc/carsai/features.json" || exit 0
+
+exit 0

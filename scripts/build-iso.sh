@@ -67,6 +67,10 @@ for script in "$ROOT"/scripts/system/*; do
         install -m 0755 "$script" "$INC/usr/local/bin/$(basename "$script")"
 done
 
+log "Installing the Android 10 (Waydroid) installer to /usr/local/bin..."
+install -m 0755 "$ROOT/scripts/install-waydroid.sh" \
+        "$INC/usr/local/bin/install-waydroid"
+
 log "Installing terminal colour schemes..."
 mkdir -p "$INC/usr/share/carsai/terminal"
 cp "$THEMES_SRC"/terminal/xfce4/*.theme "$INC/usr/share/carsai/terminal/"

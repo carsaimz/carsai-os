@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# carsai-setup - applies the optional features selected during installation.
+#
+# Runs automatically at first login (autostart, --autostart mode) or manually
+# from the applications menu ("Configurar o Carsai OS" / "Carsai Setup").
+#
+# Features: android (Android 10 via Waydroid), nvidia (proprietary driver),
+# printers (CUPS), office (LibreOffice), dev (gcc/python/node), touch
+# (tablet mode: on-screen keyboard, bigger panels).
+#
+# The feature list comes from /etc/carsai/features.json, written by the
+# install assistant (carsai-install-assistant) during installation. If the
+# file is missing, this wizard scans the PC and asks again.
+set -u
+
+MARKER="$HOME/.config/carsai/setup-done"
+LOGDIR="$HOME/.config/carsai"
+LOG="$LOGDIR/setup.log"
+INSTALLED_JSON=/etc/carsai/features.json
+CHOSEN_JSON=/tmp/carsai-features.json
+
+mkdir -p "$LOGDIR"
+
+log() { printf '%s - %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG"; }
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# --------------------------------------------------------------- input ----
+if [ -e "$MARKER" ] && [ "${1:-}" != "--manual" ]; then
+        exit 0
+fi
+
+SOURCE_JSON=""
+if [ -f "$INSTALLED_JSON" ]; then
+        SOURCE_JSON="$INSTALLED_JSON"
+elif [ -x /usr/local/bin/carsai-install-assistant ]; then
+        # No choices recorded during installation: scan + choose now.
+        log "nenhum registo de recursos; abrindo a analise do PC..."
+        /usr/local/bin/carsai-install-assistant --choose-only && SOURCE_JSON="$CHOSEN_JSON"
+fi
+if [ -n "$SOURCE_JSON" ] && [ -f "$SOURCE_JSON" ]; then
+        : # choices available
+else
+        log "nada a fazer (sem lista de recursos)."
+        exit 0
+fi
+
+if [ "${1:-}" = "--autostart" ]; then
+        # Auto-run only when at least one optional feature was selected.
+        if ! grep -q 'true' "$SOURCE_JSON"; then
+                exit 0
+        fi
+fi
+
+# Read "features" booleans (naive parser - no jq dependency in the ISO).
+feat() {
+        sed -n "s/^ *\"$1\": *\\(true\\|false\\).*/\\1/p" "$SOURCE_JSON" | head -1
+}
+is_on() { [ "$(feat "$1")" = "true" ]; }
+
+if have yad; then
+        if ! yad --title="Carsai OS - Configuracao inicial" \
+                --window-icon=carsai-os \
+                --text="Aplicar agora os recursos opcionais escolhidos na instalacao?\nEsta operacao pode demorar (downloads incluidos)." \
+                --button="gtk-apply!Aplicar:0" --button="gtk-no!Mais tarde:1" \
+                >/dev/null 2>&1; then
+                exit 0
+        fi
+fi
+
+run_root() {
+        if have pkexec; then
+                pkexec /bin/sh -c "$1"
+        else
+                sudo /bin/sh -c "$1"
+        fi
+}
+
+mark_step() {
+        log "$1"
+}
+
+# -------------------------------------------------------------- apply -----
+if is_on android; then
+        mark_step "Android 10 (Waydroid): instalando..."
+        if run_root '/usr/local/bin/install-waydroid >> /var/log/carsai-android-setup.log 2>&1'; then
+                mark_step "Android 10 instalado (log: /var/log/carsai-android-setup.log)"
+        else
+                mark_step "AVISO: Android 10 falhou; veja /var/log/carsai-android-setup.log"
+        fi
+fi
+
+if is_on nvidia; then
+        mark_step "NVIDIA: instalando driver proprietario..."
+        if run_root 'apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends linux-headers-amd64 nvidia-driver'; then
+                mark_step "NVIDIA: driver instalado; reinicie para ativar."
+        else
+                mark_step "AVISO: instalacao do driver NVIDIA falhou."
+        fi
+fi
+
+if is_on printers; then
+        mark_step "Impressoras: instalando CUPS + drivers..."
+        if run_root 'DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends system-config-printer printer-driver-all && systemctl unmask cups && systemctl enable --now cups'; then
+                mark_step "Impressoras: CUPS ativo."
+        else
+                mark_step "AVISO: configuracao de impressoras falhou."
+        fi
+fi
+
+if is_on office; then
+        mark_step "Office: instalando LibreOffice (PT/EN)..."
+        if run_root 'DEBIAN_FRONTEND=noninteractive apt-get install -y libreoffice libreoffice-l10n-pt libreoffice-l10n-en-us'; then
+                mark_step "Office: LibreOffice instalado."
+        else
+                mark_step "AVISO: instalacao do LibreOffice falhou."
+        fi
+fi
+
+if is_on dev; then
+        mark_step "Dev: instalando build-essential, Python e Node.js..."
+        if run_root 'DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential python3-pip python3-venv nodejs npm'; then
+                mark_step "Dev: ferramentas instaladas."
+        else
+                mark_step "AVISO: instalacao das ferramentas de desenvolvimento falhou."
+        fi
+fi
+
+if is_on touch; then
+        mark_step "Modo tablet: ativando teclado no ecran e paineis maiores..."
+        mkdir -p "$HOME/.config/autostart"
+        if [ -f /usr/share/applications/onboard.desktop ]; then
+                cp /usr/share/applications/onboard.desktop \
+                        "$HOME/.config/autostart/onboard.desktop"
+        fi
+        xfconf-query -c xsettings -p /Xft/DPI -n -t int -s 120 2>/dev/null || true
+        have onboard && setsid onboard >/dev/null 2>&1 &
+        mark_step "Modo tablet ativo (altere em 'Modo Tablet' no menu)."
+fi
+
+log "concluido. marcando setup como feito."
+touch "$MARKER"
+
+if have yad && [ -s "$LOG" ]; then
+        yad --title="Carsai OS - Configuracao inicial" \
+                --window-icon=carsai-os \
+                --text-info --filename="$LOG" \
+                --fontname="JetBrains Mono 10" --width=640 --height=380 \
+                --button="gtk-close!Fechar:0" >/dev/null 2>&1
+fi

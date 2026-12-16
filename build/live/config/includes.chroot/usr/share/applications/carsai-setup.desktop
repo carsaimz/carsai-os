@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Carsai Setup
+Name[pt]=Configurar o Carsai OS
+GenericName=Optional features manager
+GenericName[pt]=Gestor de recursos opcionais
+Comment=Enable Android 10, NVIDIA, printers, Office, dev tools or tablet mode
+Comment[pt]=Ativar Android 10, NVIDIA, impressoras, Office, ferramentas de desenvolvimento ou modo tablet
+Exec=/usr/local/bin/carsai-setup --manual
+Icon=preferences-system
+Terminal=false
+Categories=Settings;System;
+Keywords=carsai;setup;android;waydroid;nvidia;tablet;office;printers;
+StartupNotify=true
