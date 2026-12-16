@@ -79,10 +79,24 @@ jobs:
           if-no-files-found: error
 
       - name: Attach ISO to the GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            carsai-os-*.iso
-            carsai-os-*.iso.sha256
-          generate_release_notes: true
-          fail_on_unmatched_files: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete "$GITHUB_REF_NAME" --yes || true
+          gh release create "$GITHUB_REF_NAME" \
+            --title "Carsai OS ${GITHUB_REF_NAME#v}" \
+            --generate-notes
+          ok=0
+          for attempt in 1 2 3; do
+            if gh release upload "$GITHUB_REF_NAME" \
+                carsai-os-*.iso carsai-os-*.iso.sha256 --clobber; then
+              ok=1
+              break
+            fi
+            echo "asset upload attempt $attempt failed; retrying in 30 s..."
+            sleep 30
+          done
+          [ "$ok" -eq 1 ] || { echo "asset upload failed after 3 attempts"; exit 1; }
+          assets="$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets | length')"
+          echo "release assets: $assets"
+          [ "$assets" -ge 2 ]
