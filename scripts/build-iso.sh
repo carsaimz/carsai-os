@@ -71,6 +71,11 @@ log "Installing the Android 10 (Waydroid) installer to /usr/local/bin..."
 install -m 0755 "$ROOT/scripts/install-waydroid.sh" \
         "$INC/usr/local/bin/install-waydroid"
 
+log "Installing the GitHub app store manifest..."
+mkdir -p "$INC/usr/share/carsai"
+install -m 0644 "$ROOT/config/github-apps.conf" \
+        "$INC/usr/share/carsai/github-apps.conf"
+
 log "Installing terminal colour schemes..."
 mkdir -p "$INC/usr/share/carsai/terminal"
 cp "$THEMES_SRC"/terminal/xfce4/*.theme "$INC/usr/share/carsai/terminal/"

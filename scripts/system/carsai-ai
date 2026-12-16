@@ -1,0 +1,226 @@
+#!/usr/bin/env bash
+# carsai-ai - the Carsai OS AI hub.
+#
+# Two modes (user request: AI "online via providers and offline to download
+# models like Ollama"):
+#   online  - any OpenAI-compatible provider (OpenAI, OpenRouter, Groq,
+#             Google Gemini, self-hosted) configured with carsai-ai setup
+#   offline - local models via the Ollama engine, installed through
+#             carsai-appstore (see: carsai-ai offline install)
+#
+# Usage:
+#   carsai-ai                 GUI menu (yad)
+#   carsai-ai setup           configure the online provider (URL/key/model)
+#   carsai-ai chat "prompt"   ask the configured online provider
+#   carsai-ai status          show provider + offline engine state
+#   carsai-ai offline install       install the Ollama engine
+#   carsai-ai offline pull MODEL    download a local model
+#   carsai-ai offline run MODEL     chat with a local model
+#   carsai-ai offline list          list downloaded models
+#   carsai-ai offline remove        remove the Ollama engine
+set -u
+
+CONF_DIR="$HOME/.config/carsai"
+CONF="$CONF_DIR/ai.conf"
+OLLAMA_BIN=/usr/local/bin/ollama
+
+log() { printf '[carsai-ai] %s\n' "$*"; }
+have() { command -v "$1" >/dev/null 2>&1; }
+die() { log "erro: $*"; exit 1; }
+
+DEFAULT_URL="https://api.openai.com/v1/chat/completions"
+DEFAULT_MODEL="gpt-4o-mini"
+
+# ------------------------------------------------------------- setup -------
+setup() {
+        mkdir -p "$CONF_DIR"
+        URL="$DEFAULT_URL"
+        KEY=""
+        MODEL="$DEFAULT_MODEL"
+        if have yad; then
+                FORM=$(yad --form --title="Carsai AI - Provedor online" \
+                        --window-icon=carsai-os \
+                        --text="Qualquer endpoint compativel com OpenAI (chat/completions).\nExemplos de URL:\n  OpenAI:     https://api.openai.com/v1/chat/completions\n  OpenRouter: https://openrouter.ai/api/v1/chat/completions\n  Groq:       https://api.groq.com/openai/v1/chat/completions\n  Gemini:     https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" \
+                        --field="URL":TXT "$URL" \
+                        --field="Chave de API":H "" \
+                        --field="Modelo":TXT "$MODEL" \
+                        --button="gtk-cancel!Cancelar:1" --button="gtk-ok!Guardar:0" \
+                        --width=560 2>/dev/null)
+                [ $? -eq 0 ] || return 1
+                URL=$(printf '%s\n' "$FORM" | cut -d'|' -f1)
+                KEY=$(printf '%s\n' "$FORM" | cut -d'|' -f2)
+                MODEL=$(printf '%s\n' "$FORM" | cut -d'|' -f3)
+        else
+                printf 'URL do endpoint: '
+                read -r URL
+                printf 'Chave de API: '
+                read -r KEY
+                printf 'Modelo: '
+                read -r MODEL
+        fi
+        [ -n "$KEY" ] || die "sem chave de API; nada guardado."
+        umask 077
+        {
+                printf 'CARSAI_AI_URL=%q\n' "$URL"
+                printf 'CARSAI_AI_KEY=%q\n' "$KEY"
+                printf 'CARSAI_AI_MODEL=%q\n' "$MODEL"
+        } > "$CONF"
+        chmod 600 "$CONF"
+        log "provedor guardado em $CONF (modelo: $MODEL)"
+}
+
+# -------------------------------------------------------------- chat -------
+chat() {
+        [ -r "$CONF" ] || die "configure primeiro: carsai-ai setup"
+        # shellcheck disable=SC1090
+        . "$CONF"
+        : "${CARSAI_AI_URL:?conf incompleta}" "${CARSAI_AI_KEY:?conf incompleta}" \
+                "${CARSAI_AI_MODEL:?conf incompleta}"
+        have python3 || die "python3 necessario (ja vem no Carsai OS)."
+        PROMPT="$*"
+        [ -n "$PROMPT" ] || die 'uso: carsai-ai chat "pergunta"'
+        python3 - "$PROMPT" "$CARSAI_AI_URL" "$CARSAI_AI_KEY" "$CARSAI_AI_MODEL" <<'PY'
+import json, sys, urllib.request, urllib.error
+prompt, url, key, model = sys.argv[1:5]
+payload = json.dumps({
+    "model": model,
+    "messages": [{"role": "user", "content": prompt}],
+}).encode()
+req = urllib.request.Request(
+    url, data=payload,
+    headers={"Authorization": "Bearer " + key,
+             "Content-Type": "application/json"})
+try:
+    with urllib.request.urlopen(req, timeout=180) as r:
+        data = json.load(r)
+    print(data["choices"][0]["message"]["content"])
+except urllib.error.HTTPError as e:
+    print(f"erro HTTP {e.code}: {e.reason}")
+    sys.exit(1)
+except Exception as e:
+    print(f"erro: {e}")
+    sys.exit(1)
+PY
+}
+
+# ------------------------------------------------------------ offline ------
+ensure_server() {
+        [ -x "$OLLAMA_BIN" ] || die "Ollama nao instalado: carsai-ai offline install"
+        if ! pgrep -x ollama >/dev/null 2>&1; then
+                setsid "$OLLAMA_BIN" serve >/dev/null 2>&1 &
+                sleep 2
+        fi
+}
+
+offline() {
+        case "${1:-}" in
+        install)
+                if command -v carsai-appstore >/dev/null 2>&1; then
+                        carsai-appstore --install ollama --quiet && log "Ollama instalado." ||
+                                die "instalacao do Ollama falhou (rede?)."
+                else
+                        die "carsai-appstore nao encontrado."
+                fi
+                ;;
+        remove)
+                carsai-appstore --remove ollama
+                ;;
+        pull)
+                shift
+                [ -n "${1:-}" ] || die "uso: carsai-ai offline pull MODEL (ex.: gemma2:2b)"
+                ensure_server
+                "$OLLAMA_BIN" pull "$1"
+                ;;
+        run)
+                shift
+                [ -n "${1:-}" ] || die "uso: carsai-ai offline run MODEL"
+                ensure_server
+                exec "$OLLAMA_BIN" run "$1"
+                ;;
+        list)
+                ensure_server
+                "$OLLAMA_BIN" list
+                ;;
+        serve)
+                exec "$OLLAMA_BIN" serve
+                ;;
+        *) die "uso: carsai-ai offline install|remove|pull|run|list|serve" ;;
+        esac
+}
+
+# ------------------------------------------------------------- status ------
+status() {
+        if [ -r "$CONF" ]; then
+                # shellcheck disable=SC1090
+                . "$CONF"
+                log "online: ${CARSAI_AI_MODEL:-?} @ ${CARSAI_AI_URL:-?}"
+        else
+                log "online: nao configurado (carsai-ai setup)"
+        fi
+        if [ -x "$OLLAMA_BIN" ]; then
+                COUNT=$("$OLLAMA_BIN" list 2>/dev/null | tail -n +2 | wc -l)
+                log "offline: Ollama instalado (${COUNT} modelos)"
+        else
+                log "offline: Ollama nao instalado (carsai-ai offline install)"
+        fi
+}
+
+# --------------------------------------------------------------- gui -------
+gui() {
+        have yad || die "yad nao disponivel; use os subcomandos CLI."
+        SEL=$(yad --list --title="Carsai AI" --window-icon=carsai-os \
+                --text="IA do Carsai OS: provedores online ou modelos locais.\nEscolha uma opcao." \
+                --column="Opcao":TEXT \
+                "IA online - configurar provedor" \
+                "IA online - conversar" \
+                "IA offline - instalar motor (Ollama)" \
+                "IA offline - descarregar modelo" \
+                "IA offline - conversar com modelo" \
+                "Estado da IA" \
+                --print-column=1 --separator='|' --width=520 --height=380 \
+                --button="gtk-close!Fechar:0" --button="gtk-ok!Abrir:2" \
+                2>/dev/null)
+        [ $? -eq 2 ] || exit 0
+        case "$(printf '%s' "$SEL" | cut -d'|' -f1)" in
+        "IA online - configurar provedor") setup ;;
+        "IA online - conversar")
+                P=$(yad --entry --title="Carsai AI" --text="Pergunta:" \
+                        --entry-text="" --width=520 2>/dev/null) || exit 0
+                ANS=$(chat "$P") || exit 0
+                yad --text-info --title="Carsai AI - resposta" --filename=<(printf '%s' "$ANS") \
+                        --width=620 --height=460 --wrap \
+                        --button="gtk-close!Fechar:0" >/dev/null 2>&1
+                ;;
+        "IA offline - instalar motor (Ollama)") offline install ;;
+        "IA offline - descarregar modelo")
+                M=$(yad --entry --title="Carsai AI" \
+                        --text="Modelo a descarregar (ex.: gemma2:2b, qwen2.5:3b,\nphi3:mini - leves para PCs com pouca RAM):" \
+                        --entry-text="gemma2:2b" --width=560 2>/dev/null) || exit 0
+                offline pull "$M"
+                ;;
+        "IA offline - conversar com modelo")
+                M=$(yad --entry --title="Carsai AI" --text="Modelo:" \
+                        --entry-text="gemma2:2b" --width=480 2>/dev/null) || exit 0
+                xfce4-terminal -e "carsai-ai offline run $M" 2>/dev/null || offline run "$M"
+                ;;
+        "Estado da IA")
+                S=$(status 2>&1)
+                yad --text-info --filename=<(printf '%s\n' "$S") --width=520 --height=260 \
+                        --button="gtk-close!Fechar:0" >/dev/null 2>&1
+                ;;
+        esac
+}
+
+# --------------------------------------------------------------- main ------
+CMD="${1:-gui}"
+case "$CMD" in
+setup) setup ;;
+chat) shift; chat "$@" ;;
+offline) shift; offline "${1:-}" ;;
+status) status ;;
+gui) gui ;;
+-h | --help)
+        sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
+        ;;
+*) die "comando desconhecido: $CMD (carsai-ai --help)" ;;
+esac

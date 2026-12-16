@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Carsai App Store
+Name[pt]=Carsai App Store
+GenericName=Software installer
+GenericName[pt]=Instalador de aplicacoes
+Comment=Install apps published on GitHub (OpenCode, Ollama, ArtCraft, RustyFiles...)
+Comment[pt]=Instalar apps publicadas no GitHub (OpenCode, Ollama, ArtCraft, RustyFiles...)
+Exec=carsai-appstore
+Icon=carsai-os
+Terminal=false
+Categories=System;Utility;
+Keywords=app;store;github;instalar;
