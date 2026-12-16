@@ -22,6 +22,15 @@ In short:
 - **Path to compatibility**: Wine (.exe) and Waydroid (.apk) are on the
   roadmap, planned from the start so as not to violate the lightness goal.
 
+### Inspiration references
+
+The user experience (Windows-style click behaviour, start menu, dock) follows
+**Windows 11** conventions; the system tooling selection (backup, graphical
+firewall, Flatpak/Flathub, simple installer) takes the strong points from
+established distros such as **Zorin OS**, **Linux Mint** and **Desert OS** —
+adopting only what is vital and differentiating, without inflating the
+lightness targets.
+
 ## 1.2 Naming
 
 | Name | Usage |
