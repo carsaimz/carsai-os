@@ -20,6 +20,8 @@ the commits are in English.
 | [07 — Implementation roadmap](07-roadmap.en.md) | Phases 1–5, exit criteria, current status |
 | [08 — Shell: shortcuts, statusbar and Windows+Android experience](08-shell-atalhos-e-statusbar.en.md) | Panels, dock, keyboard shortcuts, xfwm4, banner, Carsai commands |
 | [09 — Disk installer (Calamares)](09-instalador-disco.en.md) | Disk installation, module configuration, limits and test matrix |
+| [10 — Tablet mode, touch screens and pen](10-modo-tablet-e-touch.en.md) | Touch/stylus support, `carsai-tablet-mode`, Windows-style click behaviour |
+| [11 — Languages, localization and time zones](11-idiomas-e-localizacao.en.md) | `locales-all`, fonts per writing system, installer choices |
 
 ## One-page summary
 

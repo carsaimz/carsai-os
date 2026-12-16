@@ -49,7 +49,8 @@ A justificação e os dados por detrás destes alvos estão na [documentação](
   construído na ISO), winetricks, fontes; `carsai-exe app.exe` no terminal ou
   duplo clique no Thunar.
 - **Caminho Android** — instalador num comando (`scripts/install-waydroid.sh`)
-  mais o launcher `carsai-android` (janela aninhada estilo telefone no X11).
+  fixado no **Android 10** (LineageOS 17.1) mais o launcher `carsai-android`
+  (janela aninhada estilo telefone no X11).
 - **Decorações xfwm4 néon** — barras de título e botões gerados, acentos
   idênticos aos de cada um dos 4 temas (GTK e janelas trocam juntos).
 - **Boas-vindas no primeiro boot** — banner ASCII com neofetch, cola de
@@ -66,6 +67,27 @@ A justificação e os dados por detrás destes alvos estão na [documentação](
   zram, serviços, temas) para anexar a issues.
 - **Metas de memória revistas** — ≤ 800 MB em idle, mínimo 2 GB de RAM
   (antes: 600 MB / 1 GB).
+
+## Novidades do v0.1.2-alpha (na main)
+
+- **Assistente de instalação** — "Instalar o Carsai OS" agora analisa o PC
+  (CPU, RAM, disco, GPU, UEFI/BIOS, touchscreen, caneta, bateria, rede) e
+  permite activar/desactivar recursos opcionais (modo tablet, NVIDIA,
+  Android 10, impressoras, Office, ferramentas de desenvolvimento); as
+  escolhas são aplicadas no primeiro arranque pelo `carsai-setup`
+  (fluxo completo: [docs/09](docs/09-instalador-disco.md)).
+- **Desktop estilo Windows 11** — ícones do dock centrados e tecla Windows
+  a abrir o menu iniciar; ícones do desktop abrem com duplo clique
+  (detalhes de comportamento: [docs/08](docs/08-shell-atalhos-e-statusbar.md)).
+- **Modo tablet** — `carsai-tablet-mode`: painéis mais altos, DPI maior,
+  duplo clique mais lento, teclado no ecran; telas touch e caneta
+  suportadas de fábrica ([docs/10](docs/10-modo-tablet-e-touch.md)).
+- **Android 10 por omissão** — Waydroid fixado no LineageOS 17.1, para PCs
+  com menos de 8 GB de RAM ([docs/05](docs/05-compatibilidade-android.md)).
+- **Todos os idiomas e fusos horários** — todas as locales pré-compiladas
+  (`locales-all`) mais fontes Noto CJK/emoji; qualquer idioma, fuso e
+  layout de teclado no instalador
+  ([docs/11](docs/11-idiomas-e-localizacao.md)).
 
 ## Releases
 

@@ -37,6 +37,8 @@ ch. 06).
 
 **Panel 2 — dock (bottom, 46 px, auto-hiding):**
 
+- **Centred icons** (Windows 11 style): two elastic separators sandwich the
+  dock icons in the middle of the bar;
 - Pinned launchers: Terminal, Files (Thunar), Firefox ESR, Mousepad;
 - Grouped tasklist (open windows, icons without labels);
 - "Show desktop" button in the corner.

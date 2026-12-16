@@ -27,12 +27,25 @@ in `build/live/config/includes.chroot/etc/calamares/`.
 
 1. Boot the ISO (live) — it enters XFCE with Carsai Neon;
 2. Open **"Install Carsai OS"** (Whisker Menu → System) — the
-   `carsai-installer.desktop` launcher runs `pkexec calamares`
-   (`policykit-1-gnome` provides the authentication agent);
-3. Wizard: language → keyboard → partitioning → user → summary → install
+   `carsai-installer.desktop` launcher runs the **install assistant**
+   (`carsai-install-assistant`);
+3. **PC scan**: the assistant shows CPU, RAM, largest disk, GPU, firmware
+   (UEFI/BIOS), touchscreen, pen, battery and network;
+4. **Optional features**: enable/disable tablet mode/touch, the NVIDIA
+   driver, Android 10 (Waydroid), printers, Office and dev tools — the
+   pre-selections come from the scan (e.g. a detected touchscreen
+   pre-enables tablet mode; an NVIDIA GPU pre-enables the driver);
+5. The assistant saves the choices to `/tmp/carsai-features.json` and opens
+   Calamares: language → keyboard → partitioning → user → summary → install
    (the slideshow shows the product logo and motto);
-4. At the end, "Restart now" (optional checkbox) and boot the installed
-   system.
+6. At the end, "Restart now" (optional checkbox) and boot the installed
+   system; on the **first boot**, `carsai-setup` asks and applies the chosen
+   features (downloads included), logging the report to
+   `~/.config/carsai/setup.log`.
+
+> Without `yad` in the session (unlikely) the assistant proceeds with every
+> option disabled; `carsai-setup` can also be opened at any time from the
+> menu ("Carsai Setup").
 
 ## 9.3 What the configuration does
 
@@ -46,6 +59,8 @@ in `build/live/config/includes.chroot/etc/calamares/`.
 | `modules/users.conf` | User in `sudo`, `netdev`, `plugdev`, etc.; no root password |
 | `modules/displaymanager.conf` | Configures **LightDM** in the installed system |
 | `modules/bootloader.conf` | GRUB2 (BIOS + EFI), `efiBootLoader: "grub"`, no i386 fallback |
+| `modules/services-systemd` | After the standard services, runs `shellprocess@carsai-features` |
+| `modules/carsai-features.conf` | Copies the assistant's choices (`/tmp/carsai-features.json`) to `/etc/carsai/features.json` in the target — `dontChroot`, `-` prefix (never aborts the install) |
 | `modules/finished.conf` | Optional reboot at the end |
 | `branding/carsai/branding.desc` | Identity: logo, sidebar colors, project URLs |
 | `branding/carsai/show.qml` | Minimal slideshow (logo + neon text) |
@@ -56,6 +71,9 @@ Packages added to the ISO (see
 (required by `unpackfs`), `dosfstools` (EFI partition), `os-prober`
 (detects an existing Windows in GRUB), `grub-efi-amd64-bin` and
 `grub-pc-bin` (to install in both boot modes).
+The dialogs use `yad` (main list). The assistant scripts
+(`carsai-install-assistant`, `carsai-features-apply`, `carsai-setup`) are
+installed into `/usr/local/bin` by `scripts/build-iso.sh`.
 
 ## 9.4 Deliberate limits (v0.1.x)
 

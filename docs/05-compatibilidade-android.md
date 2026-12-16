@@ -2,21 +2,36 @@
 
 > [English](05-compatibilidade-android.en.md) | **Português**
 
-> Estado: **caminho oficial definido e automatizado**. O Waydroid não vem
-> na ISO (exige kernel com módulos LXC/binder e consome RAM própria); em
-> vez disso, um script oficial instala-o num sistema **instalado**.
+> Estado: **caminho oficial definido e automatizado, Android 10 por
+> omissão**. O Waydroid não vem na ISO (exige kernel com módulos LXC/binder
+> e consome RAM própria); em vez disso, um script oficial instala-o num
+> sistema **instalado** — ou o assistente de instalação, se o utilizador
+> activar a opção.
 
 ## 5.0 Instalação oficial (sistema instalado)
 
 ```bash
-sudo scripts/install-waydroid.sh   # repo oficial + waydroid + weston
-carsai-android                     # abre o Android em janela estilo telefone
+sudo scripts/install-waydroid.sh                  # Android 10 (padrão)
+ANDROID=latest sudo scripts/install-waydroid.sh   # imagem OTA atual (Android 13)
+carsai-android                                    # abre o Android em janela estilo telefone
 ```
 
 O script `install-waydroid.sh` adiciona o repositório oficial do Waydroid
 (chave GPG em `/usr/share/keyrings/waydroid.gpg`), instala `waydroid` +
-`weston`, activa o serviço do container e corre `waydroid init` (imagem
-*vanilla*, sem Google Apps — para Play Store: `sudo waydroid init -s GAPPS`).
+`weston`, activa o serviço do container e prepara a imagem Android:
+
+- **Android 10 por omissão (LineageOS 17.1)** — escolhido para rodar bem
+  em PCs com menos de 8 GB de RAM. Os últimos builds 17.1 publicados pelo
+  projecto Waydroid no SourceForge são resolvidos dinamicamente (com URLs
+  de reserva conhecidos) e instalados pelo caminho oficial de imagens
+  customizadas: `/etc/waydroid-extra/images` + `waydroid init -f`;
+- `ANDROID=latest` usa o OTA atual do projecto (Android 13);
+- imagem *vanilla*, sem Google Apps (para Play Store, ver notas do OTA
+  GAPPS no roteiro);
+- se o kernel em execução não tiver `binder/binderfs`, o script avisa —
+  kernel com binder é pré-requisito do container;
+- integração com o instalador (cap. 09): a opção "Android 10 (Waydroid)"
+  do assistente é aplicada pelo `carsai-setup` no primeiro arranque.
 
 O launcher `carsai-android` resolve o pré-requisito gráfico do XFCE (X11):
 inicia um **Weston aninhado** (janela 720×1280, tipo telefone) e abre a UI

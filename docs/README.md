@@ -24,6 +24,8 @@ os capítulos vivem ao lado como `*.en.md`.
 | [07 — Roteiro de implementação](07-roadmap.md) | Fases 1–5, critérios de saída, estado actual |
 | [08 — Shell: atalhos, statusbar e experiência Windows+Android](08-shell-atalhos-e-statusbar.md) | Painéis, dock, atalhos de teclado, xfwm4, banner, comandos Carsai |
 | [09 — Instalador de disco (Calamares)](09-instalador-disco.md) | Instalação no disco, configuração dos módulos, limites e matriz de testes |
+| [10 — Modo tablet, ecrãs touch e caneta](10-modo-tablet-e-touch.md) | Suporte a touch/stylus, `carsai-tablet-mode`, comportamento de cliques estilo Windows |
+| [11 — Idiomas, localização e fusos horários](11-idiomas-e-localizacao.md) | `locales-all`, fontes por sistema de escrita, escolha no instalador |
 
 ## Resumo em uma página
 

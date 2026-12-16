@@ -8,11 +8,48 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); o v
 
 ## [Unreleased]
 
+## [0.1.2-alpha] - 2026-12-16
+
 ### Adicionado
+- Repositório totalmente bilíngue — cada ficheiro `.md` passou a ter um
+  gémeo de idioma (`docs/*.en.md`, `ROADMAP.en.md`, `CONTRIBUTING.en.md`,
+  `CHANGELOG.pt.md`, `LICENSE-NOTICES.pt.md`, gémeos de README para
+  `themes/`, `build/live/` e `branding/logo/`), com faixas de idioma
+  ligando cada par.
 - Tema de ícones `Carsai` — sobreposição leve do Adwaita (ícones de pasta,
   pasta pessoal, área de trabalho e os ícones mime do Windows/.exe),
   gerado por `themes/src/generate-carsai-icons.py`; aplicado por omissão
   via xsettings e trocado em conjunto com o resto do tema pelo selector.
+- **Assistente de instalação** (`carsai-install-assistant`): analisa o PC
+  (CPU, RAM, disco, GPU, firmware, touchscreen, caneta, bateria, rede) e
+  permite activar/desactivar recursos opcionais (modo tablet, NVIDIA,
+  Android 10, impressoras, Office, ferramentas de desenvolvimento); uma
+  instância `shellprocess` do Calamares copia as escolhas para
+  `/etc/carsai/features.json` no alvo e o `carsai-setup` aplica-as no
+  primeiro arranque (lançador no menu + autostart) (docs/09).
+- **Modo tablet** (`carsai-tablet-mode` + lançador no menu): painéis
+  mais altos, DPI maior, duplo clique mais lento, teclado no ecran;
+  telas touch e caneta suportadas de fábrica (`onboard`,
+  `xserver-xorg-input-wacom`, `libinput-tools`) (docs/10).
+- **Todos os idiomas e fusos horários**: `locales-all`, `fonts-noto-cjk`
+  e `fonts-noto-color-emoji` pré-instalados; qualquer locale, fuso e
+  layout de teclado seleccionáveis no instalador (docs/11).
+- Documentos 10 (modo tablet/touch) e 11 (idiomas/localização), PT + EN.
+
+### Alterado
+- Decorações xfwm4 com traços HUD tech nos quatro temas: linha luminosa
+  sob o título, brackets nos cantos a enquadrar o título, nós de
+  circuito, marcas de energia laterais, linha tech tracejada na borda
+  inferior e cantos inferiores acesos — cada tema com o seu par de
+  acentos; espessura da moldura 2 -> 4 px.
+- "Instalar o Carsai OS" agora abre o assistente de instalação (análise
+  do PC + recursos opcionais) em vez do Calamares directo (docs/09).
+- Ícones do dock inferior centrados, estilo Windows 11, com separadores
+  elásticos (docs/08).
+- O instalador Waydroid passa a usar **Android 10** por omissão
+  (LineageOS 17.1 pelo caminho oficial de imagens customizadas;
+  `ANDROID=latest` mantém o OTA atual) e avisa quando o kernel não tem
+  binder/binderfs (docs/05).
 
 ## [0.1.1-alpha] - 2026-11-12
 
