@@ -26,6 +26,7 @@ os capítulos vivem ao lado como `*.en.md`.
 | [09 — Instalador de disco (Calamares)](09-instalador-disco.md) | Instalação no disco, configuração dos módulos, limites e matriz de testes |
 | [10 — Modo tablet, ecrãs touch e caneta](10-modo-tablet-e-touch.md) | Suporte a touch/stylus, `carsai-tablet-mode`, comportamento de cliques estilo Windows |
 | [11 — Idiomas, localização e fusos horários](11-idiomas-e-localizacao.md) | `locales-all`, fontes por sistema de escrita, escolha no instalador |
+| [12 — Aplicações e IA](12-aplicacoes-e-ia.md) | Brave, LibreOffice, Carsai App Store (apps de GitHub), central de IA online/offline |
 
 ## Resumo em uma página
 

@@ -46,6 +46,10 @@
       (`carsai-install-assistant` → Calamares → `carsai-setup` no 1.º arranque)
 - [x] **Modo tablet** + suporte a touch/caneta (cap. 10)
 - [x] **Todos os idiomas e fusos** (`locales-all`, Noto CJK/emoji; cap. 11)
+- [x] **Apps + IA** (cap. 12): Brave, LibreOffice, VLC/Timeshift/GParted/
+      GUFW/Flatpak pré-instalados; app store de GitHub (`carsai-appstore`:
+      OpenCode, Ollama, ArtCraft, RustyFiles) e central de IA
+      (`carsai-ai`: provedores online + modelos offline via Ollama)
 - [ ] Teste do instalador em VM (BIOS + UEFI)
 - [ ] Medição oficial de idle (`free -m`) em VM de 2 GB
 - [ ] Auditoria final de serviços e release **0.1.0-beta**
@@ -56,7 +60,7 @@
 | --- | --- | --- |
 | **v0.1.0-alpha** | Primeira ISO pública: shell Windows+hacker, Wine, statusbar, temas | ✅ publicada ([release](https://github.com/carsaimz/carsai-os/releases/tag/v0.1.0-alpha)) |
 | **v0.1.1-alpha** | Instalador Calamares, `carsai-update`, `carsai-doctor`, metas de RAM revistas | ✅ publicada ([release](https://github.com/carsaimz/carsai-os/releases/tag/v0.1.1-alpha)) |
-| **v0.1.2-alpha** | Assistente de instalação (scan + recursos opcionais), dock centrado Win11, modo tablet/touch, Android 10 (Waydroid 17.1), todos os idiomas/fusos, tema de ícones, HUD no xfwm4, docs bilíngues | 🚧 implementado na `main`; tag aplicada, ISO a compilar no CI |
+| **v0.1.2-alpha** | Assistente de instalação (scan + recursos opcionais), dock centrado Win11, modo tablet/touch, Android 10 (Waydroid 17.1), todos os idiomas/fusos, tema de ícones, HUD no xfwm4, docs bilíngues, apps + IA (Brave, LibreOffice, app store de GitHub, central de IA online/offline) | 🚧 implementado na `main`; release em upload (workflow corrigido com retry) |
 | **v0.2.0-alpha** | Instalador testado (BIOS+UEFI), medição idle em VM 2 GB, ajustes de serviços | 📋 planeada |
 | **v0.1.0-beta** | Fase 5 fechada: hardware real ≥ 2 máquinas, docs de utilizador, release pública com checksums | 📋 planeada |
 | **1.0** | Primeira estável para o público geral (base Debian da época) | 🔭 visão |

@@ -34,7 +34,22 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); o v
 - **Todos os idiomas e fusos horários**: `locales-all`, `fonts-noto-cjk`
   e `fonts-noto-color-emoji` pré-instalados; qualquer locale, fuso e
   layout de teclado seleccionáveis no instalador (docs/11).
-- Documentos 10 (modo tablet/touch) e 11 (idiomas/localização), PT + EN.
+- **Pilha de aplicações pré-instaladas** (docs/12): navegador Brave
+  (repositório APT oficial com chave assinada incluída na ISO),
+  LibreOffice Writer/Calc/Impress com interface PT+EN, VLC, GParted,
+  Timeshift, GUFW, Flatpak com o remoto Flathub pré-configurado e p7zip.
+- **Carsai App Store** (`carsai-appstore` + lançador no menu): instala e
+  remove apps publicadas como releases no GitHub, orientada por
+  `/usr/share/carsai/github-apps.conf`; acompanha OpenCode (agente de
+  código com IA), Ollama (motor de IA offline), ArtCraft (suite de
+  criação) e RustyFiles (reporta que a upstream ainda não tem build
+  Linux).
+- **Carsai AI** (`carsai-ai` + lançador no menu): modo online para
+  qualquer provedor compatível com OpenAI (OpenAI, OpenRouter, Groq,
+  Gemini, self-hosted) e modo offline via Ollama com modelos leves
+  recomendados para PCs com menos de 8 GB de RAM.
+- Documentos 10 (modo tablet/touch), 11 (idiomas/localização) e 12
+  (aplicações e IA), PT + EN.
 
 ### Alterado
 - Decorações xfwm4 com traços HUD tech nos quatro temas: linha luminosa
@@ -50,6 +65,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); o v
   (LineageOS 17.1 pelo caminho oficial de imagens customizadas;
   `ANDROID=latest` mantém o OTA atual) e avisa quando o kernel não tem
   binder/binderfs (docs/05).
+- Assistente de instalação: o toggle "Office" desapareceu (o LibreOffice
+  passa a vir dentro da ISO) e três toggles opcionais novos foram
+  adicionados - IA offline (Ollama), OpenCode e ArtCraft - aplicados no
+  primeiro arranque pelo `carsai-setup` através da app store (docs/12).
+- Workflow Release ISO: o upload dos assets passa a usar
+  `gh release upload` com 3 tentativas e publica a release após anexar
+  (corrige a página de erro HTML vista no upload da ISO de ~1.5 GB).
 
 ## [0.1.1-alpha] - 2026-11-12
 

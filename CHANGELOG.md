@@ -32,7 +32,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 - **All languages and time zones**: `locales-all`, `fonts-noto-cjk` and
   `fonts-noto-color-emoji` preinstalled; any locale, zone and keyboard
   layout selectable in the installer (docs/11).
-- Docs 10 (tablet mode/touch) and 11 (languages/localization), PT + EN.
+- **Preinstalled application stack** (docs/12): Brave browser (official
+  APT repo, signing key shipped in the ISO), LibreOffice Writer/Calc/
+  Impress with PT+EN UI, VLC, GParted, Timeshift, GUFW, Flatpak with the
+  Flathub remote preconfigured and p7zip.
+- **Carsai App Store** (`carsai-appstore` + menu launcher): installs and
+  removes apps published as GitHub releases, driven by
+  `/usr/share/carsai/github-apps.conf`; tracks OpenCode (AI coding
+  agent), Ollama (offline AI engine), ArtCraft (creative suite) and
+  RustyFiles (reports that upstream has no Linux build yet).
+- **Carsai AI** (`carsai-ai` + menu launcher): online mode for any
+  OpenAI-compatible provider (OpenAI, OpenRouter, Groq, Gemini,
+  self-hosted) and offline mode backed by Ollama with light models
+  recommended for <8 GB RAM PCs.
+- Docs 10 (tablet mode/touch), 11 (languages/localization) and 12
+  (applications & AI), PT + EN.
 
 ### Changed
 - xfwm4 decorations carry HUD tech strokes in all four themes: glowing
@@ -47,6 +61,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 - Waydroid installer defaults to **Android 10** (LineageOS 17.1 via the
   official custom-images path; `ANDROID=latest` keeps the current OTA)
   and warns when the running kernel lacks binder/binderfs (docs/05).
+- Install assistant: the "Office" toggle is gone (LibreOffice now ships
+  inside the ISO) and three new optional toggles were added - offline
+  AI (Ollama), OpenCode and ArtCraft - applied at first login by
+  `carsai-setup` through the app store (docs/12).
+- Release ISO workflow: the asset upload now uses `gh release upload`
+  with 3 retries and publishes the release after attaching (fixes the
+  HTML error page seen on the ~1.5 GB ISO upload).
 
 ## [0.1.1-alpha] - 2026-11-12
 

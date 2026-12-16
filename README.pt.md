@@ -73,8 +73,9 @@ A justificação e os dados por detrás destes alvos estão na [documentação](
 - **Assistente de instalação** — "Instalar o Carsai OS" agora analisa o PC
   (CPU, RAM, disco, GPU, UEFI/BIOS, touchscreen, caneta, bateria, rede) e
   permite activar/desactivar recursos opcionais (modo tablet, NVIDIA,
-  Android 10, impressoras, Office, ferramentas de desenvolvimento); as
-  escolhas são aplicadas no primeiro arranque pelo `carsai-setup`
+  Android 10, impressoras, ferramentas de desenvolvimento, IA offline,
+  OpenCode, ArtCraft); as escolhas são aplicadas no primeiro arranque
+  pelo `carsai-setup`
   (fluxo completo: [docs/09](docs/09-instalador-disco.md)).
 - **Desktop estilo Windows 11** — ícones do dock centrados e tecla Windows
   a abrir o menu iniciar; ícones do desktop abrem com duplo clique
@@ -88,6 +89,12 @@ A justificação e os dados por detrás destes alvos estão na [documentação](
   (`locales-all`) mais fontes Noto CJK/emoji; qualquer idioma, fuso e
   layout de teclado no instalador
   ([docs/11](docs/11-idiomas-e-localizacao.md)).
+- **Apps de GitHub + IA** — Brave, LibreOffice (PT/EN), VLC e ferramentas
+  de manutenção pré-instalados; a **Carsai App Store** instala apps
+  publicadas no GitHub (OpenCode, Ollama, ArtCraft, RustyFiles) e a
+  **Carsai AI** unifica provedores online (OpenAI/OpenRouter/Groq/Gemini)
+  com modelos offline do Ollama
+  ([docs/12](docs/12-aplicacoes-e-ia.md)).
 
 ## Releases
 

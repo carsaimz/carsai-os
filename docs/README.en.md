@@ -22,6 +22,7 @@ the commits are in English.
 | [09 — Disk installer (Calamares)](09-instalador-disco.en.md) | Disk installation, module configuration, limits and test matrix |
 | [10 — Tablet mode, touch screens and pen](10-modo-tablet-e-touch.en.md) | Touch/stylus support, `carsai-tablet-mode`, Windows-style click behaviour |
 | [11 — Languages, localization and time zones](11-idiomas-e-localizacao.en.md) | `locales-all`, fonts per writing system, installer choices |
+| [12 — Applications and AI](12-aplicacoes-e-ia.en.md) | Brave, LibreOffice, Carsai App Store (GitHub apps), online/offline AI hub |
 
 ## One-page summary
 

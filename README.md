@@ -73,8 +73,9 @@ For the rationale and benchmarks behind these targets, see the [documentation](d
 - **Install assistant** — "Install Carsai OS" now scans the PC (CPU, RAM,
   disk, GPU, UEFI/BIOS, touchscreen, pen, battery, network) and lets you
   enable/disable optional features (tablet mode, NVIDIA, Android 10,
-  printers, Office, dev tools); the choices are applied at first boot by
-  `carsai-setup` (full flow: [docs/09](docs/09-instalador-disco.md)).
+  printers, dev tools, offline AI, OpenCode, ArtCraft); the choices are
+  applied at first boot by `carsai-setup` (full flow:
+  [docs/09](docs/09-instalador-disco.md)).
 - **Windows 11-style desktop** — centred dock icons and the Windows key
   opening the start menu; desktop icons open with a double click
   (behaviour details: [docs/08](docs/08-shell-atalhos-e-statusbar.md)).
@@ -87,6 +88,12 @@ For the rationale and benchmarks behind these targets, see the [documentation](d
   (`locales-all`) plus Noto CJK/emoji fonts; any language, zone and
   keyboard layout selectable in the installer
   ([docs/11](docs/11-idiomas-e-localizacao.md)).
+- **GitHub-first apps + AI** — Brave browser, LibreOffice (PT/EN), VLC
+  and system-care tools preinstalled; **Carsai App Store** installs
+  GitHub-published apps (OpenCode, Ollama, ArtCraft, RustyFiles) and
+  **Carsai AI** unifies online providers (OpenAI/OpenRouter/Groq/Gemini)
+  with offline Ollama models
+  ([docs/12](docs/12-aplicacoes-e-ia.md)).
 
 ## Releases
 
