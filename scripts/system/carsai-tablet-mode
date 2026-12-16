@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# carsai-tablet-mode - toggle Carsai OS tablet mode.
+#
+# Tablet mode makes the desktop touch-friendly: taller panels, larger
+# text (DPI), longer double-click time and the on-screen keyboard (onboard)
+# always available. Touch and pen/stylus input is handled by libinput +
+# xserver-xorg-input-wacom (installed by default in the ISO).
+#
+# Usage: carsai-tablet-mode [on|off|toggle|status]   (default: toggle)
+set -u
+
+CMD="${1:-toggle}"
+STATE_FILE="$HOME/.config/carsai/tablet-mode"
+
+PANEL1_SIZE_NORMAL=30
+PANEL1_SIZE_TABLET=44
+PANEL2_SIZE_NORMAL=46
+PANEL2_SIZE_TABLET=64
+DPI_NORMAL=-1
+DPI_TABLET=120
+DCLICK_TABLET=500
+
+mkdir -p "$HOME/.config/carsai"
+
+log() { printf '[carsai-tablet] %s\n' "$*"; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+notify() {
+        if have notify-send; then
+                notify-send "Carsai OS" "$1" 2>/dev/null || true
+        fi
+}
+
+onboard_autostart_enable() {
+        mkdir -p "$HOME/.config/autostart"
+        if [ -f /usr/share/applications/onboard.desktop ]; then
+                cp /usr/share/applications/onboard.desktop \
+                        "$HOME/.config/autostart/onboard.desktop"
+        fi
+}
+
+onboard_autostart_disable() {
+        rm -f "$HOME/.config/autostart/onboard.desktop"
+}
+
+xfset() {
+        # xfset <channel> <property> <type> <value> - create if missing.
+        xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4" >/dev/null 2>&1 \
+                || xfconf-query -c "$1" -p "$2" -s "$4" >/dev/null 2>&1 || true
+}
+
+xfdel() {
+        xfconf-query -c "$1" -p "$2" -r >/dev/null 2>&1 || true
+}
+
+tablet_on() {
+        xfset xfce4-panel /panels/panel-1/size uint "$PANEL1_SIZE_TABLET"
+        xfset xfce4-panel /panels/panel-2/size uint "$PANEL2_SIZE_TABLET"
+        xfset xsettings /Xft/DPI int "$DPI_TABLET"
+        xfset xsettings /Net/DoubleClickTime int "$DCLICK_TABLET"
+        onboard_autostart_enable
+        if have onboard; then
+                setsid onboard >/dev/null 2>&1 &
+        fi
+        echo on > "$STATE_FILE"
+        log "modo tablet ATIVO (paineis $PANEL1_SIZE_TABLET/$PANEL2_SIZE_TABLET px, DPI $DPI_TABLET, teclado no ecran)."
+        notify "Modo tablet ativado"
+}
+
+tablet_off() {
+        xfset xfce4-panel /panels/panel-1/size uint "$PANEL1_SIZE_NORMAL"
+        xfset xfce4-panel /panels/panel-2/size uint "$PANEL2_SIZE_NORMAL"
+        xfset xsettings /Xft/DPI int "$DPI_NORMAL"
+        xfdel xsettings /Net/DoubleClickTime
+        onboard_autostart_disable
+        pkill -x onboard 2>/dev/null || true
+        echo off > "$STATE_FILE"
+        log "modo tablet DESATIVADO (paineis $PANEL1_SIZE_NORMAL/$PANEL2_SIZE_NORMAL px, DPI padrao)."
+        notify "Modo tablet desativado"
+}
+
+status() {
+        printf 'Modo tablet: %s\n' "$(cat "$STATE_FILE" 2>/dev/null || echo off)"
+        printf 'Painel 1: %s px | Painel 2: %s px\n' \
+                "$(xfconf-query -c xfce4-panel -p /panels/panel-1/size 2>/dev/null || echo '?')" \
+                "$(xfconf-query -c xfce4-panel -p /panels/panel-2/size 2>/dev/null || echo '?')"
+        if have xinput; then
+                printf 'Dispositivos touch/caneta detetados:\n'
+                xinput list --name-only 2>/dev/null \
+                        | grep -iE 'touchscreen|touchpad|pen|stylus|wacom' \
+                        | sed 's/^/  - /'
+        else
+                printf 'xinput nao disponivel.\n'
+        fi
+}
+
+case "$CMD" in
+        on)
+                tablet_on
+                ;;
+        off)
+                tablet_off
+                ;;
+        toggle)
+                if [ "$(cat "$STATE_FILE" 2>/dev/null)" = "on" ]; then
+                        tablet_off
+                else
+                        tablet_on
+                fi
+                ;;
+        status)
+                status
+                ;;
+        *)
+                printf 'uso: carsai-tablet-mode [on|off|toggle|status]\n' >&2
+                exit 2
+                ;;
+esac
