@@ -45,6 +45,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Regenerate boot screens with the release version
+        run: |
+          python3 -m pip install --quiet pillow cairosvg
+          python3 branding/src/generate-boot-screens.py --version "${GITHUB_REF_NAME#v}"
+
       - name: Build the ISO (inside privileged debian:trixie container)
         run: |
           docker run --rm --privileged \

@@ -20,9 +20,8 @@ accountsservice
 ### W11 glass compositor (blur, rounded corners, translucency)
 picom
 
-### VM guest integration (test the ISO in VirtualBox / QEMU)
-virtualbox-guest-utils
-virtualbox-guest-x11
+### VM guest integration for QEMU/KVM testing (VirtualBox guest add-ons do
+### not exist in bookworm - install them inside the VM when needed)
 spice-vdagent
 
 ### Desktop usability extras

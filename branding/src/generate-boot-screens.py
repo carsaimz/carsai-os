@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 
 import cairosvg
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -219,7 +220,12 @@ def make_lock_wallpaper(out_path: str, width: int = 1920, height: int = 1080) ->
 
 
 def main() -> None:
-    version = current_version()
+    # CLI override (used by the release CI so the splash always shows the
+    # tag being released): python3 generate-boot-screens.py --version 0.1.3-alpha
+    if "--version" in sys.argv:
+        version = sys.argv[sys.argv.index("--version") + 1]
+    else:
+        version = current_version()
     print(f"boot-screens: version = {version}")
 
     make_splash(640, 480, os.path.join(BOOT, "isolinux", "splash.png"), version)
