@@ -1,0 +1,11 @@
+#!/bin/sh
+# Carsai OS - launch the available web browser.
+# Order: Google Chrome > Chromium > Firefox (installed by hook 0120-browser;
+# Chrome is the default, Chromium is the offline-build fallback).
+for b in google-chrome-stable google-chrome chromium chromium-browser firefox; do
+	if command -v "$b" >/dev/null 2>&1; then
+		exec "$b"
+	fi
+done
+echo "carsai: nenhum navegador instalado (hook 0120 falhou?)." >&2
+exit 1

@@ -72,6 +72,29 @@ mkdir -p "$INC/usr/share/carsai/terminal"
 cp "$THEMES_SRC"/terminal/xfce4/*.theme "$INC/usr/share/carsai/terminal/"
 cp "$THEMES_SRC"/terminal/tilix/*.json "$INC/usr/share/carsai/terminal/"
 
+log "Syncing boot branding (splash + plymouth)..."
+BOOT_SRC="$ROOT/branding/boot"
+mkdir -p "$BUILD_DIR/config/bootloaders/syslinux_common" \
+        "$BUILD_DIR/config/bootloaders/grub-pc/live-theme"
+cp "$BOOT_SRC/isolinux/splash.png" \
+        "$BUILD_DIR/config/bootloaders/syslinux_common/splash.png"
+cp "$BOOT_SRC/grub/splash.png" "$BUILD_DIR/config/bootloaders/grub-pc/splash.png"
+cp "$BOOT_SRC/plymouth/logo.png" "$BOOT_SRC/plymouth/track.png" \
+        "$BOOT_SRC/plymouth/fill.png" "$INC/usr/share/plymouth/themes/carsai/"
+
+# inject the release version into the plymouth script
+VERSION="$(sed -n 's/^## \[\?\(v\?[0-9][0-9.]*[-a-z0-9.]*\)\]\?.*/\1/p' "$ROOT/CHANGELOG.md" | head -1)"
+[ -n "$VERSION" ] || VERSION="dev"
+sed -i "s|version_string = \"\";|version_string = \"${VERSION}\";|" \
+        "$INC/usr/share/plymouth/themes/carsai/carsai.script"
+
+chmod +x "$BUILD_DIR"/config/hooks/live/*.hook.chroot
+
+log "Installing Android (Waydroid) support files..."
+install -m 0755 "$ROOT/scripts/install-waydroid.sh" \
+        "$INC/usr/local/share/carsai/install-waydroid.sh"
+install -m 0755 "$ROOT/scripts/carsai-android" "$INC/usr/local/bin/carsai-android"
+
 log "Applying live-build configuration..."
 chmod +x "$BUILD_DIR/auto/config" "$BUILD_DIR/auto/build" "$BUILD_DIR/auto/clean"
 (cd "$BUILD_DIR" && as_root ./auto/config)

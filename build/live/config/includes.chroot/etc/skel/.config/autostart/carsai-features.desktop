@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Carsai Feature Setup
+Comment=Installs the optional features chosen in the install assistant
+Exec=/usr/local/bin/carsai-features-apply
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

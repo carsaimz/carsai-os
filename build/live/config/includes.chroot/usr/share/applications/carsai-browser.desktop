@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Carsai Browser
+Name[pt]=Navegador Carsai
+GenericName=Web Browser
+GenericName[pt]=Navegador web
+Comment=Open the web browser (Chrome/Chromium)
+Comment[pt]=Abrir o navegador web (Chrome/Chromium)
+Exec=carsai-browser
+Icon=web-browser
+Terminal=false
+Categories=Network;WebBrowser;
+Keywords=carsai;browser;navegador;chrome;
+StartupNotify=true

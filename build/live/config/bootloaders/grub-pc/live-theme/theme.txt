@@ -1,0 +1,54 @@
+# Carsai OS - GRUB live theme (overrides live-build default).
+# Background: ../splash.png (branding/boot/grub/splash.png).
+desktop-image: "../splash.png"
+title-color: "#00E5FF"
+title-font: "Unifont Regular 16"
+title-text: "Carsai OS"
+message-font: "Unifont Regular 16"
+terminal-font: "Unifont Regular 16"
+
+#help bar at the bottom
++ label {
+        top = 100%-46
+        left = 0
+        width = 100%
+        height = 20
+        text = "ENTER inicia a sessão live • nada é gravado no disco"
+        align = "center"
+        color = "#8A93B2"
+        font = "Unifont Regular 16"
+}
+
+#boot menu
++ boot_menu {
+        left = 10%
+        width = 80%
+        top = 42%
+        height = 42%
+        item_color = "#8A93B2"
+        item_font = "Unifont Regular 16"
+        selected_item_color = "#00E5FF"
+        selected_item_font = "Unifont Regular 16"
+        item_height = 32
+        item_spacing = 6
+        item_padding = 4
+        icon_width = 0
+        icon_height = 0
+        item_icon_space = 0
+}
+
+#boot menu progress bar
++ progress_bar {
+        id = "__progress__"
+        left = 10%
+        width = 80%
+        top = 100%-30
+        height = 6
+        fg_color = "#00E5FF"
+        bg_color = "#262640"
+        border_color = "#262640"
+        text_color = "#8A93B2"
+        show_text = false
+        bar_style = "progress_bar"
+        highlight_style = "highlight"
+}

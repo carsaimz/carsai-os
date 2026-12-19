@@ -1,0 +1,15 @@
+#!/bin/sh
+# Carsai OS - compositor autostart (W11 glass effects).
+# Tries picom (dual_kawase blur + rounded corners). On machines without a
+# working GL context it falls back to the xfwm4 built-in compositor, so the
+# desktop never loses translucency/shadows entirely.
+CONF="$HOME/.config/picom.conf"
+
+if command -v picom >/dev/null 2>&1; then
+	if picom --daemon --config "$CONF" 2>/dev/null; then
+		exit 0
+	fi
+fi
+
+# Fallback: xfwm4 compositing (no blur, but shadows + transparency work).
+xfconf-query -c xfwm4 -p /general/use_compositing -s true >/dev/null 2>&1 || true

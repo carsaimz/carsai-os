@@ -1,0 +1,13 @@
+# Carsai OS - live boot entries (overrides live-build default; PT labels).
+label live-@FLAVOUR@
+	menu label ^Sistema live (@FLAVOUR@)
+	menu default
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@
+
+label live-@FLAVOUR@-failsafe
+	menu label Sistema live (@FLAVOUR@ modo seguro)
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE_FAILSAFE@

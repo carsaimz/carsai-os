@@ -1,0 +1,12 @@
+# Carsai OS - boot splash (plymouth script theme)
+# Logo + wordmark + version + "A iniciar sistema" + neon progress bar.
+# Files in this directory are synced from branding/boot/plymouth/ by
+# scripts/build-iso.sh (logo.png, track.png, fill.png).
+[Plymouth Theme]
+Name=Carsai OS
+Description=Carsai OS neon HUD boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/carsai
+ScriptFile=carsai.script

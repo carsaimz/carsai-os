@@ -1,0 +1,18 @@
+/* Carsai OS - W11 glass layer.
+   Loaded on top of the active Carsai GTK theme (skel default): translucent
+   panel and start menu so the picom blur shows through (acrylic). */
+
+/* top statusbar + bottom dock */
+#XfcePanelWindow {
+	background-color: rgba(10, 12, 20, 0.72);
+}
+
+/* Whisker start menu */
+#whiskermenu-window {
+	background-color: rgba(10, 12, 22, 0.90);
+}
+
+/* onboard virtual keyboard slightly translucent */
+#Onboard {
+	background-color: rgba(10, 12, 20, 0.88);
+}

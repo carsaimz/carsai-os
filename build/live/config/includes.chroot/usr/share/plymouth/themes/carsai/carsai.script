@@ -1,0 +1,106 @@
+# carsai.script - Carsai OS boot splash
+# Dark neon background, centred logo + wordmark + version, animated
+# "A iniciar sistema" line and a HUD progress bar driven by boot progress.
+
+# Palette (matches branding: #0A0A12 -> #10101E, cyan #00E5FF)
+Window.SetBackgroundTopColor(0.0392, 0.0392, 0.0706);
+Window.SetBackgroundBottomColor(0.0627, 0.0627, 0.1176);
+
+version_string = "";  # build-iso.sh injects the release version here
+logo_h = 120;
+logo_scale = 1.0;
+bar_w = 240;
+bar_h = 6;
+dots_count = 0;
+dots_ticks = 0;
+
+logo_img = Image("logo.png");
+logo_scale = logo_h / logo_img.GetHeight();
+logo_img = logo_img.Scale(Math.Ceil(logo_img.GetWidth() * logo_scale), logo_h);
+logo_sprite = Sprite(logo_img);
+
+title_img = Image.Text("CARSAI OS", 0.0, 0.898, 1.0, 1.0, "DejaVu Sans Bold 24");
+title_sprite = Sprite(title_img);
+
+version_img = Image.Text(version_string, 0.54, 0.58, 0.70, 1.0, "DejaVu Sans 13");
+version_sprite = Sprite(version_img);
+
+status_img = Image.Text("A iniciar sistema", 0.54, 0.58, 0.70, 1.0, "DejaVu Sans 14");
+status_sprite = Sprite(status_img);
+
+track_img = Image("track.png").Tile(bar_w, bar_h);
+track_sprite = Sprite(track_img);
+
+fill_img = Image("fill.png");
+fill_sprite = Sprite(fill_img);
+fill_sprite.SetImage(Image("fill.png").Tile(1, bar_h));
+
+fun layout() {
+        W = Window.GetWidth();
+        H = Window.GetHeight();
+        cx = W / 2;
+
+        logo_sprite.SetX(cx - logo_img.GetWidth() / 2);
+        logo_sprite.SetY(H * 0.26);
+
+        title_sprite.SetX(cx - title_img.GetWidth() / 2);
+        title_sprite.SetY(H * 0.26 + logo_h + 24);
+
+        version_sprite.SetX(cx - version_img.GetWidth() / 2);
+        version_sprite.SetY(H * 0.26 + logo_h + 60);
+
+        bar_x = cx - bar_w / 2;
+        bar_y = H * 0.62;
+        track_sprite.SetX(bar_x);
+        track_sprite.SetY(bar_y);
+        fill_sprite.SetX(bar_x);
+        fill_sprite.SetY(bar_y);
+
+        status_sprite.SetX(cx - status_img.GetWidth() / 2);
+        status_sprite.SetY(bar_y + bar_h + 14);
+}
+
+layout();
+
+# Boot progress: fill the neon bar proportionally (0..1).
+fun boot_progress_cb(progress) {
+        w = Math.Ceil(bar_w * progress);
+        if (w < 1) { w = 1; }
+        fill_sprite.SetImage(Image("fill.png").Tile(w, bar_h));
+}
+Plymouth.SetBootProgressFunction(boot_progress_cb);
+
+# Systemd-style status messages are ignored (too noisy); the static
+# "A iniciar sistema" line animates its dots on the refresh timer instead.
+fun status_cb(status) {
+}
+Plymouth.SetUpdateStatusFunction(status_cb);
+
+fun refresh_cb() {
+        dots_ticks = dots_ticks + 1;
+        if (dots_ticks < 45) {
+                return;
+        }
+        dots_ticks = 0;
+        dots_count = dots_count + 1;
+        if (dots_count > 3) {
+                dots_count = 0;
+        }
+        dots = "";
+        if (dots_count == 1) { dots = " ."; }
+        if (dots_count == 2) { dots = " .."; }
+        if (dots_count == 3) { dots = " ..."; }
+        status_sprite.SetImage(Image.Text("A iniciar sistema" + dots, 0.54, 0.58, 0.70, 1.0, "DejaVu Sans 14"));
+        layout();
+}
+Plymouth.SetRefreshFunction(refresh_cb);
+
+fun quit_cb() {
+        logo_sprite.SetOpacity(0);
+        title_sprite.SetOpacity(0);
+        version_sprite.SetOpacity(0);
+        status_sprite.SetOpacity(0);
+        track_sprite.SetOpacity(0);
+        fill_sprite.SetOpacity(0);
+}
+Plymouth.SetQuitFunction(quit_cb);

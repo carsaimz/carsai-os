@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=GitHub Apps (Carsai)
+Name[pt]=Apps de GitHub (Carsai)
+GenericName=GitHub app installer
+GenericName[pt]=Instalador de apps de GitHub
+Comment=Install Rustyfiles and ArtCraft from GitHub releases
+Comment[pt]=Instalar Rustyfiles e ArtCraft desde o GitHub
+Exec=carsai-github-apps
+Icon=github
+Terminal=true
+Categories=System;Utility;
+Keywords=carsai;github;rustyfiles;artcraft;apps;

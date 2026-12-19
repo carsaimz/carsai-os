@@ -15,6 +15,9 @@ Last updated: 2026-11-12
 - [x] Trimmed services (cups/bluetooth/modemmanager/avahi), sysctl + zram
 
 ### Phase 2 — Identity ✅
+- [x] **Carsai-branded boot flow**: syslinux/GRUB splash (neon HUD, PT),
+      Plymouth `carsai` theme (logo + version + "A iniciar sistema" +
+      progress bar), dedicated lock screen wallpaper, live-session auto-login
 - [x] 4 complete themes (GTK3 + generated **xfwm4** + terminal schemes)
 - [x] `carsai-theme-selector` (GTK, xfwm4, wallpaper and terminal in one go)
 - [x] Per-theme wallpapers, logo, ASCII art; branded LightDM
@@ -36,6 +39,18 @@ Last updated: 2026-11-12
 - [ ] Validation on VM/real hardware (binder, kernel modules, GAPPS vs vanilla)
 
 ### Phase 5 — Installer and refinement 🔶 (in progress)
+- [x] **Install assistant** with a PC scan (CPU/RAM/disk/GPU/UEFI/network)
+      plus optional feature toggles; applied on first boot by
+      `carsai-features-apply`
+- [x] **W11 look**: picom (acrylic blur, rounded corners, soft shadows) with
+      an xfwm4 fallback, translucent panel/start menu, restyled greeter with
+      spaced indicators + onboard virtual keyboard
+- [x] **Input fix**: xserver-xorg-input-all/video-all + firmware
+      (iwlwifi/realtek/atheros/amd) + VirtualBox/SPICE guest tools
+- [x] **App stack**: Chrome (Chromium fallback), LibreOffice, `carsai-ai`
+      (online + offline Ollama), OpenCode, **Rustyfiles as default file
+      manager** + ArtCraft from GitHub releases (`carsai-github-apps`)
+- [x] Every language (full UTF-8 locales) and every timezone
 - [x] **Calamares** in the ISO with `carsai` branding and an "Install Carsai OS" launcher
 - [x] `carsai-update` (APT update) and `carsai-doctor` (bug report)
 - [x] Revised memory targets: **≤ 800 MB idle, minimum 2 GB**
@@ -49,7 +64,7 @@ Last updated: 2026-11-12
 | --- | --- | --- |
 | **v0.1.0-alpha** | First public ISO: Windows+hacker shell, Wine, statusbar, themes | ✅ released ([release](https://github.com/carsaimz/carsai-os/releases/tag/v0.1.0-alpha)) |
 | **v0.1.1-alpha** | Calamares installer, `carsai-update`, `carsai-doctor`, revised RAM targets | ✅ released ([release](https://github.com/carsaimz/carsai-os/releases/tag/v0.1.1-alpha)) |
-| **v0.1.2-alpha** | Waydroid validation on VM, Carsai icon theme, xfwm4 tech strokes, bilingual documentation, screenshots gallery | 🚧 icons + xfwm4 + bilingual docs on `main` |
+| **v0.1.2-alpha** | Boot branding (splash + Plymouth + auto-login), keyboard/touchpad fix, W11 look (picom), app stack (Chrome, LibreOffice, carsai-ai, Rustyfiles, ArtCraft), scan-based install assistant, full locales | 🚧 code on `main`; publish after ISO validation |
 | **v0.2.0-alpha** | Tested installer (BIOS+UEFI), idle measurement in a 2 GB VM, services tuning | 📋 planned |
 | **v0.1.0-beta** | Phase 5 closed: real hardware ≥ 2 machines, user docs, public release with checksums | 📋 planned |
 | **1.0** | First stable for the general public (Debian base of the time) | 🔭 vision |

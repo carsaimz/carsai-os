@@ -17,7 +17,38 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
   `themes/src/generate-carsai-icons.py`; applied by default via xsettings
   and switched together with the rest of the theme by the selector.
 
+### Added
+- Fully branded boot flow: syslinux/GRUB splash screens (neon HUD, PT labels,
+  30 s auto-boot), a custom **Plymouth** theme (`carsai`) with logo, version
+  and an animated "A iniciar sistema" progress bar, and a dedicated
+  lock/login wallpaper (`branding/src/generate-boot-screens.py` regenerates
+  everything from the CHANGELOG version).
+- Live-session **auto-login** (`70-carsai-live-autologin.conf`); Calamares
+  removes it during installation via a new `shellprocess` step, so the
+  installed system greets the user normally.
+- Input-driver fix: `xserver-xorg-input-all` / `xserver-xorg-video-all`
+  (previously dropped by `--apt-recommends false`) plus extra firmware
+  (iwlwifi, realtek, atheros, amd) and VM guest tools (VirtualBox, SPICE).
+- **W11 glass look**: picom compositor (dual_kawase blur, rounded corners,
+  soft shadows) with a safe xfwm4 fallback (`carsai-compositor`), translucent
+  panel/start menu via skel `gtk.css`, `lightdm-gtk-greeter` restyled with
+  spaced indicators, clock, and an onboard virtual keyboard in the a11y menu.
+- Default app stack: Google Chrome (Chromium fallback, hook `0120-browser`),
+  LibreOffice (Writer/Calc/Impress + 8 locales), `carsai-ai` assistant
+  (online OpenAI-compatible providers + offline Ollama), `carsai-ai-setup`
+  (Ollama from GitHub releases + OpenCode), `carsai-github-apps` installs
+  **Rustyfiles** (then default file manager, xdg-mime) and **ArtCraft**.
+- **Install assistant** (`carsai-install-assistant`): hardware scan + optional
+  feature checklist (Android 10/Waydroid, offline AI, GitHub apps) persisted
+  to `/etc/carsai/features.conf` and applied on first boot by
+  `carsai-features-apply`.
+- Every UTF-8 locale generated at build time (all languages); default boot
+  locale `pt_MZ.UTF-8`.
+
 ### Changed
+- xfwm4 compositing disabled in favour of picom (falls back automatically).
+- Firefox removed from the ISO; the browser is Chrome/Chromium via
+  `carsai-browser` wrapper (dock launcher updated).
 - xfwm4 decorations carry HUD tech strokes in all four themes: glowing
   baseline under the title, corner brackets framing the title, circuit
   nodes, side power ticks, dashed tech line along the bottom border and

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Carsai OS - plymouth hook: activate the Carsai boot splash.
+# The theme files live in includes.chroot (usr/share/plymouth/themes/carsai).
+set -e
+
+if [ -f /usr/share/plymouth/themes/carsai/carsai.plymouth ]; then
+	if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+		plymouth-set-default-theme carsai -R
+		echo "carsai: plymouth theme 'carsai' active (splash + progress bar)."
+	fi
+else
+	echo "carsai: WARN plymouth theme files missing, keeping text boot."
+fi

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Carsai Compositor
+Comment=Starts the W11 glass compositor (picom) with a safe fallback
+Exec=/usr/local/bin/carsai-compositor
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

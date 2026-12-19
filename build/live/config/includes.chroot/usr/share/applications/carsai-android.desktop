@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Android (Carsai)
+Name[pt]=Android (Carsai)
+GenericName=Android environment
+GenericName[pt]=Ambiente Android
+Comment=Open the Android 10 environment (Waydroid)
+Comment[pt]=Abrir o ambiente Android 10 (Waydroid)
+Exec=carsai-android
+Icon=android
+Terminal=false
+Categories=System;Emulator;
+Keywords=carsai;android;waydroid;apps;
+StartupNotify=true

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  Carsai OS - xfdesktop defaults (Windows-style desktop).
+  Double-click to open (Windows behaviour), Carsai Neon wallpaper,
+  Trash + removable drives on the desktop (no Home/filesystem clutter).
+-->
+
+<channel name="xfdesktop" version="1.0">
+  <property name="general" type="empty">
+    <property name="single_click" type="bool" value="false"/>
+  </property>
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="image-path" type="string" value="/usr/share/backgrounds/carsai/carsai-neon.png"/>
+        <property name="image-style" type="int" value="4"/>
+      </property>
+    </property>
+  </property>
+  <property name="desktop-icons" type="empty">
+    <property name="file-icons" type="empty">
+      <property name="show-home" type="bool" value="false"/>
+      <property name="show-filesystem" type="bool" value="false"/>
+      <property name="show-trash" type="bool" value="true"/>
+      <property name="show-removable" type="bool" value="true"/>
+    </property>
+  </property>
+</channel>

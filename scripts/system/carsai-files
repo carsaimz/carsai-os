@@ -1,0 +1,12 @@
+#!/bin/sh
+# Carsai OS - open the file manager.
+# Rustyfiles (GitHub release, set as system default by carsai-github-apps)
+# when installed; Thunar ships in the ISO as the lightweight fallback.
+if command -v rustyfiles >/dev/null 2>&1; then
+	exec rustyfiles
+fi
+if command -v thunar >/dev/null 2>&1; then
+	exec thunar
+fi
+echo "carsai: nenhum gestor de ficheiros encontrado." >&2
+exit 1

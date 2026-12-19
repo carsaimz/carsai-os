@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Carsai OS - install assistant.
+# 1. Scans the PC (CPU, RAM, disk, GPU, firmware mode, internet).
+# 2. Lets the user toggle optional features (Android, offline AI, ...).
+# 3. Hands the scan + choices to carsai-install-launcher (pkexec) which
+#    saves them into /etc/carsai/ (they survive the install because
+#    Calamares unpacks the live system) and starts the Calamares installer.
+set -euo pipefail
+
+log() { printf '\n[carsai-install] %s\n' "$*"; }
+
+if ! command -v zenity >/dev/null 2>&1; then
+	log "zenity em falta; a iniciar o Calamares diretamente."
+	exec pkexec calamares
+fi
+
+# ---------- 1. hardware scan ----------
+CPU="$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo)"
+CORES="$(nproc)"
+RAM="$(free -h --si | awk '/^Mem/{print $2}')"
+DISK="$(lsblk -dn -o SIZE,TYPE | awk '$2=="disk"{s=$1} END{print s}')"
+GPU="$(lspci 2>/dev/null | grep -iE 'vga|3d' | head -1 | cut -d: -f3- | sed 's/^ *//')"
+[ -n "$GPU" ] || GPU="desconhecida"
+if [ -d /sys/firmware/efi ]; then FW="UEFI"; else FW="BIOS/Legacy"; fi
+if curl -fsSI -m 6 https://github.com >/dev/null 2>&1; then NET="online"; else NET="offline"; fi
+
+RAM_MB="$(free -m | awk '/^Mem/{print $2}')"
+WARN=""
+if [ "${RAM_MB:-0}" -lt 1800 ]; then
+	WARN="AVISO: menos de 2 GB de RAM — o Carsai OS corre, mas evita Android/AI offline."
+fi
+
+SCAN_TEXT="CPU: $CPU ($CORES núcleos)
+RAM: $RAM
+Disco: $DISK
+GPU: $GPU
+Firmware: $FW
+Internet: $NET"
+
+[ -n "$WARN" ] && SCAN_TEXT="$SCAN_TEXT
+$WARN"
+
+printf '%s\n' "$SCAN_TEXT" > /tmp/carsai-scan.txt
+
+zenity --info --title="Carsai OS — Assistente de instalação" \
+	--text="O teu PC:\n\n$SCAN_TEXT\n\nA seguir escolhes os recursos opcionais.\nNada é gravado no disco até confirmares a instalação." \
+	--width=520 2>/dev/null || true
+
+# ---------- 2. optional features ----------
+FEATURES_OUT="$(zenity --list --checklist --title="Carsai OS — Recursos opcionais" \
+	--text="Escolhe o que instalar depois (precisam de internet; aplicam-se no primeiro arranque do sistema instalado):" \
+	--column="Instalar" --column="Recurso" --column="Detalhes" \
+	FALSE "Android 10 (Waydroid)" "Apps Android numa janela; precisa de 4 GB+ de RAM" \
+	FALSE "IA offline (Ollama)" "Modelos locais ~2 GB; download no primeiro arranque" \
+	FALSE "Apps de GitHub" "Rustyfiles (gestor de ficheiros) + ArtCraft" \
+	--width=640 --height=360 2>/dev/null)" || FEATURES_OUT=""
+
+has_feature() { printf '%s' "$FEATURES_OUT" | grep -q "$1"; }
+
+{
+	echo "[features]"
+	if has_feature "Android 10"; then echo "android=yes"; else echo "android=no"; fi
+	if has_feature "IA offline"; then echo "ollama=yes"; else echo "ollama=no"; fi
+	if has_feature "Apps de GitHub"; then echo "github_apps=yes"; else echo "github_apps=no"; fi
+} > /tmp/carsai-features.conf
+
+log "a iniciar o instalador (as escolhas ficam em /etc/carsai/)."
+
+# ---------- 3. persist + launch the installer (single pkexec prompt) ----------
+exec pkexec carsai-install-launcher

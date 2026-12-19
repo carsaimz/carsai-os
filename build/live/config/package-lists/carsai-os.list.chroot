@@ -5,6 +5,9 @@
 
 ### X + XFCE desktop
 xorg
+xserver-xorg-input-all
+xserver-xorg-video-all
+xserver-xorg-input-wacom
 xfce4
 xfce4-terminal
 thunar-archive-plugin
@@ -14,6 +17,19 @@ network-manager-gnome
 gvfs
 xdg-user-dirs
 accountsservice
+
+### W11 glass compositor (blur, rounded corners, translucency)
+picom
+zenity
+
+### Touch / stylus / tablet-mode foundations
+onboard
+iio-sensor-proxy
+
+### VM guest integration (test the ISO in VirtualBox / QEMU)
+virtualbox-guest-utils
+virtualbox-guest-x11
+spice-vdagent
 
 ### Desktop usability extras
 ristretto
@@ -67,12 +83,34 @@ cmatrix
 xdotool
 wmctrl
 
-### Web browser
-firefox-esr
+### Web browser: Google Chrome installed by hook 0120-browser
+### (Chromium fallback if the download fails; firefox NOT shipped)
 
 ### Fonts: identity (JetBrains Mono) + coverage (Noto)
 fonts-noto-core
 fonts-jetbrains-mono
+
+### Office suite (lean set: no Base, no Java)
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-gtk3
+libreoffice-l10n-pt
+libreoffice-l10n-pt-br
+libreoffice-l10n-en-us
+libreoffice-l10n-es
+libreoffice-l10n-fr
+libreoffice-l10n-de
+libreoffice-l10n-zh-cn
+libreoffice-l10n-ru
+
+### Essentials: disks, archives, media, CJK fonts
+gparted
+gnome-disk-utility
+p7zip-full
+vlc
+fonts-noto-cjk
+fonts-noto-color-emoji
 
 ### Memory management for low-RAM machines
 zram-tools
@@ -80,3 +118,15 @@ zram-tools
 ### Firmware for common Wi-Fi/GPU hardware on real machines
 firmware-linux-free
 firmware-misc-nonfree
+firmware-linux-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-amd-graphics
+
+### Full locale coverage (every language) - locales generated in a hook
+locales
+
+### Boot splash (Carsai plymouth theme)
+plymouth
+plymouth-label

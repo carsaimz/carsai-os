@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Carsai AI - terminal AI assistant for Carsai OS.
+
+One tool, two modes:
+
+  * offline  - local models via Ollama (installed with `carsai-ai-setup`)
+  * online   - any OpenAI-compatible provider (OpenAI, Groq, DeepSeek,
+               local servers like LM Studio) configured with a key
+
+Config file: /etc/carsai/ai.conf  (or ~/.config/carsai/ai.conf)
+
+    provider = ollama            # ollama | openai
+    base_url = http://127.0.0.1:11434
+    model    = llama3.2:1b
+    api_key  =                   # only needed for provider = openai
+
+Usage:
+    carsai-ai                 # interactive chat
+    carsai-ai "pergunta"      # one-shot answer
+    carsai-ai --setup         # write a config with zenity prompts
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+SYSTEM_PROMPT = (
+    "You are Carsai AI, the assistant of the Carsai OS Linux distribution. "
+    "Answer in the language of the user. Be concise and practical."
+)
+
+
+def config_path() -> str:
+    user = os.path.expanduser("~/.config/carsai/ai.conf")
+    if os.path.exists(user):
+        return user
+    return "/etc/carsai/ai.conf"
+
+
+def load_config() -> dict:
+    path = config_path()
+    cfg = {"provider": "ollama", "base_url": "http://127.0.0.1:11434",
+           "model": "llama3.2:1b", "api_key": ""}
+    if not os.path.exists(path):
+        return cfg
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        cfg[key.strip().lower()] = value.strip()
+    return cfg
+
+
+def save_config(cfg: dict) -> None:
+    path = os.path.expanduser("~/.config/carsai/ai.conf")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        for key in ("provider", "base_url", "model", "api_key"):
+            fh.write(f"{key} = {cfg.get(key, '')}\n")
+    print(f"config guardada em {path}")
+
+
+def setup() -> None:
+    cfg = load_config()
+    try:
+        import subprocess
+
+        r = subprocess.run(
+            ["zenity", "--forms", "--title=Carsai AI — configuração",
+             "--text=Provider (ollama = offline, openai = online)",
+             "--add-entry=Provider", "--add-entry=Base URL",
+             "--add-entry=Modelo", "--add-password=API key (vazio p/ ollama)"],
+            capture_output=True, text=True, check=True)
+        fields = r.stdout.strip().split("|")
+        if len(fields) == 4:
+            provider, base_url, model, api_key = fields
+            cfg.update(provider=provider or "ollama", base_url=base_url or cfg["base_url"],
+                       model=model or cfg["model"], api_key=api_key)
+    except Exception:
+        print("setup cancelado; a manter a config actual.")
+        return
+    save_config(cfg)
+
+
+def chat(cfg: dict, messages: list) -> str:
+    if cfg.get("provider") == "openai":
+        url = cfg["base_url"].rstrip("/") + "/chat/completions"
+        headers = {"Content-Type": "application/json"}
+        if cfg.get("api_key"):
+            headers["Authorization"] = f"Bearer {cfg['api_key']}"
+        body = json.dumps({"model": cfg["model"], "messages": messages}).encode()
+    else:
+        url = cfg["base_url"].rstrip("/") + "/api/chat"
+        headers = {"Content-Type": "application/json"}
+        body = json.dumps({"model": cfg["model"], "messages": messages,
+                           "stream": False}).encode()
+    req = urllib.request.Request(url, data=body, headers=headers)
+    with urllib.request.urlopen(req, timeout=180) as resp:
+        data = json.loads(resp.read().decode())
+    if cfg.get("provider") == "openai":
+        return data["choices"][0]["message"]["content"]
+    return data["message"]["content"]
+
+
+def main() -> None:
+    args = [a for a in sys.argv[1:]]
+    if "--setup" in args:
+        setup()
+        return
+    if "--help" in args or "-h" in args:
+        print(__doc__)
+        return
+
+    cfg = load_config()
+    one_shot = " ".join(a for a in args if not a.startswith("-")).strip()
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    online = cfg.get("provider") == "openai" and cfg.get("api_key")
+    offline = cfg.get("provider") == "ollama"
+
+    if one_shot:
+        messages.append({"role": "user", "content": one_shot})
+        try:
+            print(chat(cfg, messages))
+        except (urllib.error.URLError, KeyError) as exc:
+            print(f"erro: {exc}")
+            if not online and not offline:
+                print("dica: corre 'carsai-ai --setup' ou 'carsai-ai-setup'.")
+        return
+
+    mode = "online" if online else ("offline (Ollama)" if offline else "offline (Ollama, sem serviço?)")
+    print(f"Carsai AI — modo {mode} | modelo: {cfg.get('model')}")
+    print("escreve a tua pergunta (vazio ou 'sair' para terminar)\n")
+    while True:
+        try:
+            question = input("tu > ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return
+        if not question or question.lower() in ("sair", "exit", "quit"):
+            return
+        messages.append({"role": "user", "content": question})
+        try:
+            answer = chat(cfg, messages)
+            print(f"carsai > {answer}\n")
+            messages.append({"role": "assistant", "content": answer})
+        except (urllib.error.URLError, urllib.error.HTTPError, KeyError) as exc:
+            print(f"carsai > erro: {exc}")
+            print("        (ollama a correr? 'carsai-ai-setup' instala-o; "
+                  "modo online: 'carsai-ai --setup')\n")
+            messages.pop()
+
+
+if __name__ == "__main__":
+    main()

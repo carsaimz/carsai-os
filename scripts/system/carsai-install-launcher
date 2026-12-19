@@ -1,0 +1,9 @@
+#!/bin/sh
+# Carsai OS - root-side launcher used by carsai-install-assistant.
+# Runs via pkexec: persists the PC scan + chosen features into /etc/carsai
+# (survives the install because Calamares unpacks the live rootfs), then
+# starts the Calamares installer.
+mkdir -p /etc/carsai
+[ -f /tmp/carsai-scan.txt ] && cp /tmp/carsai-scan.txt /etc/carsai/scan.txt
+[ -f /tmp/carsai-features.conf ] && cp /tmp/carsai-features.conf /etc/carsai/features.conf
+exec calamares

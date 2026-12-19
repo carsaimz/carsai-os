@@ -13,6 +13,41 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); o v
   pasta pessoal, área de trabalho e os ícones mime do Windows/.exe),
   gerado por `themes/src/generate-carsai-icons.py`; aplicado por omissão
   via xsettings e trocado em conjunto com o resto do tema pelo selector.
+- Fluxo de boot 100% Carsai: ecrãs de splash syslinux/GRUB (HUD neon, rótulos
+  PT, auto-boot em 30 s), tema **Plymouth** próprio (`carsai`) com logo,
+  versão e barra de progresso animada "A iniciar sistema", e papel de parede
+  dedicado para o ecrã de bloqueio (`branding/src/generate-boot-screens.py`
+  regenera tudo a partir da versão do CHANGELOG).
+- **Auto-login** na sessão live (`70-carsai-live-autologin.conf`); o Calamares
+  remove-o durante a instalação via novo passo `shellprocess`, para o sistema
+  instalado pedir as credenciais escolhidas.
+- Correcção dos drivers de entrada: `xserver-xorg-input-all` /
+  `xserver-xorg-video-all` (antes caíam com `--apt-recommends false`) mais
+  firmware extra (iwlwifi, realtek, atheros, amd) e guests de VM (VirtualBox,
+  SPICE) — corrige teclado/touchpad mortos no ecrã de login.
+- **Visual W11**: compositor picom (blur dual_kawase, cantos arredondados,
+  sombras suaves) com fallback seguro para o xfwm4 (`carsai-compositor`),
+  painel/menu translúcidos via `gtk.css` do skel e `lightdm-gtk-greeter`
+  reestilizado com indicadores espaçados, relógio e teclado virtual onboard
+  no menu de acessibilidade.
+- Stack de aplicações por omissão: Google Chrome (fallback Chromium, hook
+  `0120-browser`), LibreOffice (Writer/Calc/Impress + 8 localidades),
+  assistente `carsai-ai` (provedores online compatíveis OpenAI + Ollama
+  offline), `carsai-ai-setup` (Ollama desde o GitHub releases + OpenCode) e
+  `carsai-github-apps` que instala **Rustyfiles** (torna-se gestor de
+  ficheiros predefinido via xdg-mime) e **ArtCraft**.
+- **Assistente de instalação** (`carsai-install-assistant`): scan do PC +
+  checklist de recursos opcionais (Android 10/Waydroid, IA offline, apps de
+  GitHub) guardado em `/etc/carsai/features.conf` e aplicado no primeiro
+  arranque por `carsai-features-apply`.
+- Todas as localidades UTF-8 geradas no build (todos os idiomas); locale de
+  arranque por omissão `pt_MZ.UTF-8`.
+
+### Alterado
+- Composição do xfwm4 desligada em favor do picom (fallback automático).
+- Firefox removido da ISO; o navegador é Chrome/Chromium via wrapper
+  `carsai-browser` (launcher do dock actualizado).
+- As decorações do xfwm4 trazem traços HUD tech nas quatro variantes.
 
 ## [0.1.1-alpha] - 2026-11-12
 
