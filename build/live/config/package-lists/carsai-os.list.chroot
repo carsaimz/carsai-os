@@ -7,7 +7,6 @@
 xorg
 xserver-xorg-input-all
 xserver-xorg-video-all
-xserver-xorg-input-wacom
 xfce4
 xfce4-terminal
 thunar-archive-plugin
@@ -20,11 +19,6 @@ accountsservice
 
 ### W11 glass compositor (blur, rounded corners, translucency)
 picom
-zenity
-
-### Touch / stylus / tablet-mode foundations
-onboard
-iio-sensor-proxy
 
 ### VM guest integration (test the ISO in VirtualBox / QEMU)
 virtualbox-guest-utils
@@ -86,31 +80,26 @@ wmctrl
 ### Web browser: Google Chrome installed by hook 0120-browser
 ### (Chromium fallback if the download fails; firefox NOT shipped)
 
-### Fonts: identity (JetBrains Mono) + coverage (Noto)
+### Fonts: identity (JetBrains Mono) + full script coverage (CJK, emoji)
 fonts-noto-core
-fonts-jetbrains-mono
-
-### Office suite (lean set: no Base, no Java)
-libreoffice-writer
-libreoffice-calc
-libreoffice-impress
-libreoffice-gtk3
-libreoffice-l10n-pt
-libreoffice-l10n-pt-br
-libreoffice-l10n-en-us
-libreoffice-l10n-es
-libreoffice-l10n-fr
-libreoffice-l10n-de
-libreoffice-l10n-zh-cn
-libreoffice-l10n-ru
-
-### Essentials: disks, archives, media, CJK fonts
-gparted
-gnome-disk-utility
-p7zip-full
-vlc
 fonts-noto-cjk
 fonts-noto-color-emoji
+fonts-jetbrains-mono
+
+### Localization: every locale precompiled - all languages and timezones
+### work out of the box (Calamares locale/keyboard pages pick any).
+locales-all
+
+### Touch, stylus and tablet mode support
+onboard
+xserver-xorg-input-wacom
+libinput-tools
+
+### Rotation sensors for tablet auto-rotate
+iio-sensor-proxy
+
+### Dialog toolkit for the install assistant and system wizards
+yad
 
 ### Memory management for low-RAM machines
 zram-tools

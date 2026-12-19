@@ -23,6 +23,15 @@ Em resumo:
 - **Caminho para compatibilidade**: Wine (.exe) e Waydroid (.apk) estão no
   roteiro, planeados desde o início para não violar a meta de leveza.
 
+### Referências de inspiração
+
+A experiência de utilizador (comportamento de cliques estilo Windows, menu
+iniciar, dock) segue as convenções do **Windows 11**; a selecção de
+ferramentas de sistema (backup, firewall gráfica, Flatpak/Flathub, instalador
+simples) toma os pontos fortes de distros consolidadas como **Zorin OS**,
+**Linux Mint** e **Desert OS** — adoptando apenas o que é vital e
+diferenciador, sem inflar a meta de leveza.
+
 ## 1.2 Nomenclatura
 
 | Nome | Uso |
@@ -30,9 +39,8 @@ Em resumo:
 | **Carsai OS** | Nome do produto principal (a distribuição) |
 | Prefixo `Carsai-*` | Componentes individuais (temas, scripts, pacotes) |
 
-O prefixo é a identidade; o sufixo pode variar consoante o contexto. Isto dá
-liberdade para criar, no futuro, sub-projectos relacionados
-(ex.: *Carsai Studio*, *Carsai Mobile Tools*) sem fragmentar a marca.
+Este padrão mantém a nomenclatura consistente entre os componentes do
+projecto.
 
 ## 1.3 Público-alvo
 

@@ -1,14 +1,13 @@
 [Desktop Entry]
 Type=Application
-Version=1.0
 Name=Carsai AI
 Name[pt]=Carsai AI
-GenericName=AI Assistant
-GenericName[pt]=Assistente de IA
-Comment=Chat with local models (Ollama) or online providers
-Comment[pt]=Conversar com modelos locais (Ollama) ou provedores online
+GenericName=AI hub
+GenericName[pt]=Central de IA
+Comment=AI assistant: online providers and offline models (Ollama)
+Comment[pt]=Assistente de IA: provedores online e modelos offline (Ollama)
 Exec=carsai-ai
-Icon=applications-engineering
-Terminal=true
-Categories=Utility;Development;Science;
-Keywords=carsai;ai;ia;ollama;chat;assistente;
+Icon=carsai-os
+Terminal=false
+Categories=Network;Utility;
+Keywords=AI;IA;chat;ollama;llm;

@@ -38,12 +38,14 @@
       <property name="icon-size" type="uint" value="2"/>
       <property name="autohide-behavior" type="uint" value="1"/>
       <property name="plugin-ids" type="array">
+        <value type="int" value="18"/>
         <value type="int" value="11"/>
         <value type="int" value="12"/>
         <value type="int" value="13"/>
         <value type="int" value="14"/>
         <value type="int" value="15"/>
         <value type="int" value="16"/>
+        <value type="int" value="17"/>
       </property>
     </property>
   </property>
@@ -97,6 +99,13 @@
       <property name="tooltip-format" type="string" value="%A, %d/%m/%Y"/>
     </property>
     <!-- bottom dock -->
+    <!-- plugin-18: expanding separator that keeps the dock icons centred
+         (Windows 11 style). plugin-16 does the same on the right side. -->
+    <property name="plugin-18" type="string" value="separator"/>
+    <property name="plugin-18" type="empty">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
     <property name="plugin-11" type="string" value="launcher"/>
     <property name="plugin-11" type="empty">
       <property name="items" type="array">

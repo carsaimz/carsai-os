@@ -1,0 +1,244 @@
+#!/usr/bin/env bash
+# carsai-appstore - install/update/remove GitHub-distributed apps on Carsai OS.
+#
+# Carsai OS prefers apps published directly on GitHub over stock Debian
+# programs where they add value (user request). The manifest
+# /usr/share/carsai/github-apps.conf lists one app per line:
+#
+#   id|owner/repo|asset-regex|type|description-pt|description-en
+#
+# types: deb    - release .deb installed with apt
+#        tarzst - release .tar.zst extracted to /usr/local
+#
+# Usage:
+#   carsai-appstore                    GUI app manager (yad)
+#   carsai-appstore --list             print the manifest as a table
+#   carsai-appstore --install ID       install app ID from its latest release
+#   carsai-appstore --remove ID        remove app ID
+#   carsai-appstore --install ID --quiet   no dialogs (for carsai-setup)
+set -u
+
+MANIFEST=/usr/share/carsai/github-apps.conf
+LOGFILE=/var/log/carsai-appstore.log
+QUIET=0
+ACTION=""
+TARGET=""
+
+log() { printf '[carsai-appstore] %s\n' "$*"; }
+have() { command -v "$1" >/dev/null 2>&1; }
+die() {
+        log "erro: $*"
+        if [ "$QUIET" -eq 0 ] && have yad; then
+                yad --error --title="Carsai App Store" --text="$*" >/dev/null 2>&1
+        fi
+        exit 1
+}
+
+as_root() {
+        if [ "$(id -u)" -eq 0 ]; then
+                "$@"
+        elif have pkexec; then
+                pkexec "$@"
+        elif have sudo; then
+                sudo "$@"
+        else
+                "$@"
+        fi
+}
+
+usage() {
+        sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
+        exit 0
+}
+
+# ------------------------------------------------------------- args -------
+while [ $# -gt 0 ]; do
+        case "$1" in
+        --install) ACTION="install"; TARGET="${2:-}"; shift ;;
+        --remove) ACTION="remove"; TARGET="${2:-}"; shift ;;
+        --list) ACTION="list" ;;
+        --quiet) QUIET=1 ;;
+        --gui) ACTION="gui" ;;
+        -h | --help) usage ;;
+        *) log "argumento desconhecido: $1"; usage ;;
+        esac
+        shift
+done
+[ -n "$ACTION" ] || ACTION="gui"
+[ -r "$MANIFEST" ] || die "manifest nao encontrado: $MANIFEST"
+
+# ------------------------------------------------------- manifest io -------
+fld() {
+        # fld <id> <field-number> -> value (1-based, | separated)
+        awk -F'|' -v id="$1" -v n="$2" '$1 == id { print $n; exit }' "$MANIFEST"
+}
+
+rows() {
+        # id|repo|regex|type|desc-pt|desc-en  (skips comments/empty lines)
+        grep -vE '^\s*(#|$)' "$MANIFEST"
+}
+
+# ------------------------------------------------------------- github ------
+gh_release_json() {
+        curl -fsSL --max-time 30 --retry 2 \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/$1/releases/latest" 2>/dev/null
+}
+
+asset_url() {
+        # asset_url <json> <regex> -> first matching download URL
+        printf '%s\n' "$1" |
+                grep -oE '"browser_download_url": *"[^"]+"' |
+                sed 's/.*"\(https[^"]*\)"/\1/' |
+                grep -E -- "$2" |
+                head -1
+}
+
+download() {
+        # download <url> <dest-file>
+        if [ "$QUIET" -eq 1 ] || ! have yad; then
+                curl -fsSL --retry 3 -o "$2" "$1" || return 1
+        else
+                (
+                        curl -fsSL --retry 3 -o "$2" "$1"
+                        echo 100
+                ) | yad --progress --title="Carsai App Store" \
+                        --text="A descarregar: $(basename "$2")\n\nPode demorar conforme o tamanho." \
+                        --pulsate --auto-close --width=520 \
+                        >/dev/null 2>&1 || true
+                [ -s "$2" ] || return 1
+        fi
+}
+
+# ------------------------------------------------------------ status -------
+app_status() {
+        # app_status <id> <type> -> "instalado" | "disponivel"
+        case "$2" in
+        deb)
+                dpkg-query -W -f='${Status}' "$1" 2>/dev/null |
+                        grep -q 'install ok installed' && echo "instalado" || echo "disponivel"
+                ;;
+        tarzst)
+                [ -x "/usr/local/bin/$1" ] && echo "instalado" || echo "disponivel"
+                ;;
+        *) echo "desconhecido" ;;
+        esac
+}
+
+# ------------------------------------------------------------ install ------
+install_app() {
+        id="$1"
+        repo="$(fld "$id" 2)"
+        regex="$(fld "$id" 3)"
+        type="$(fld "$id" 4)"
+        desc="$(fld "$id" 5)"
+        [ -n "$repo" ] || die "app desconhecida: $id"
+
+        log "a resolver a ultima release de $repo..."
+        json="$(gh_release_json "$repo")" || die "sem acesso a GitHub API (rede?)"
+        tag="$(printf '%s\n' "$json" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1)"
+        url="$(asset_url "$json" "$regex")"
+        [ -n "$url" ] ||
+                die "$desc: a release $tag nao tem asset Linux (regex: $regex).\nVeja o repositorio $repo - o projeto pode ainda nao publicar builds para Linux."
+        name="$(basename "$url")"
+        tmp="$(mktemp -d)"
+        trap 'rm -rf "$tmp"' EXIT
+
+        log "descarregando $name ($tag)..."
+        download "$url" "$tmp/$name" || die "download falhou: $url"
+        log "descarga concluida ($(du -h "$tmp/$name" | cut -f1))."
+
+        case "$type" in
+        deb)
+                as_root /bin/sh -c "DEBIAN_FRONTEND=noninteractive apt-get update -qq \
+                        && DEBIAN_FRONTEND=noninteractive apt-get install -y '$tmp/$name' \
+                        >> '$LOGFILE' 2>&1" || die "apt install falhou; veja $LOGFILE"
+                ;;
+        tarzst)
+                as_root tar --zstd -xf "$tmp/$name" -C /usr/local ||
+                        die "extracao falhou"
+                as_root ldconfig 2>/dev/null || true
+                ;;
+        *) die "tipo desconhecido: $type" ;;
+        esac
+
+        # RustyFiles: when a Linux build finally ships, make it the default
+        # file manager right away (user request).
+        if [ "$id" = "rustyfiles" ]; then
+                if [ -f "/usr/share/applications/rustyfiles.desktop" ] ||
+                        [ -f "$HOME/.local/share/applications/rustyfiles.desktop" ]; then
+                        xdg-mime default rustyfiles.desktop inode/directory 2>/dev/null || true
+                        log "RustyFiles definido como gestor de ficheiros predefinido."
+                fi
+        fi
+
+        log "$id ($tag) instalado."
+        if [ "$QUIET" -eq 0 ] && have yad; then
+                yad --info --title="Carsai App Store" \
+                        --text="$desc\n\n$id $tag instalado com sucesso." \
+                        --width=420 >/dev/null 2>&1
+        fi
+        true
+}
+
+# ------------------------------------------------------------ remove -------
+remove_app() {
+        id="$1"
+        type="$(fld "$id" 4)"
+        [ -n "$type" ] || die "app desconhecida: $id"
+        case "$type" in
+        deb)
+                as_root /bin/sh -c "DEBIAN_FRONTEND=noninteractive apt-get remove -y '$id' \
+                        && DEBIAN_FRONTEND=noninteractive apt-get autoremove -y \
+                        >> '$LOGFILE' 2>&1" || die "remocao falhou; veja $LOGFILE"
+                ;;
+        tarzst)
+                as_root rm -f "/usr/local/bin/$id"
+                as_root rm -rf "/usr/local/lib/$id"
+                as_root ldconfig 2>/dev/null || true
+                ;;
+        esac
+        log "$id removido."
+}
+
+# --------------------------------------------------------------- gui -------
+gui() {
+        have yad || die "yad nao disponivel; use: carsai-appstore --list"
+        while :; do
+                args=()
+                while IFS='|' read -r id _repo _regex type desc _den; do
+                        args+=("$id" "$desc" "$(app_status "$id" "$type")")
+                        done < <(rows)
+                SEL=$(yad --list --title="Carsai App Store" --window-icon=carsai-os \
+                        --text="Apps publicadas no GitHub, prontas para o Carsai OS.\nSelecionar e usar os botoes." \
+                        --column="App":TEXT --column="Descricao":TEXT --column="Estado":TEXT \
+                        --print-column=1 --separator='|' --width=640 --height=420 \
+                        --button="gtk-close!Fechar:0" --button="gtk-remove!Remover:4" --button="gtk-add!Instalar:2" \
+                        "${args[@]}" 2>/dev/null)
+                rc=$?
+                case "$rc" in
+                2 | 4)
+                        ID="$(printf '%s' "$SEL" | cut -d'|' -f1)"
+                        if [ "$rc" -eq 2 ]; then
+                                install_app "$ID" || true
+                        else
+                                remove_app "$ID" || true
+                        fi
+                        ;;
+                *) exit 0 ;;
+                esac
+        done
+}
+
+# -------------------------------------------------------------- main -------
+case "$ACTION" in
+list)
+        printf '%-12s %-28s %-8s %-14s %s\n' APP REPOSITORIO TIPO ESTADO "DESCRICAO"
+        while IFS='|' read -r id repo _regex type dpt _den; do
+                printf '%-12s %-28s %-8s %-14s %s\n' "$id" "$repo" "$type" "$(app_status "$id" "$type")" "$dpt"
+        done < <(rows)
+        ;;
+install) install_app "$TARGET" ;;
+remove) remove_app "$TARGET" ;;
+gui) gui ;;
+esac

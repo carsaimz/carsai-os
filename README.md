@@ -50,7 +50,8 @@ For the rationale and benchmarks behind these targets, see the [documentation](d
   multiarch built into the ISO), winetricks, fonts; `carsai-exe app.exe`
   from the terminal or double-click in Thunar.
 - **Android path** — one-command installer (`scripts/install-waydroid.sh`)
-  plus the `carsai-android` launcher (nested phone-style window on X11).
+  pinned to **Android 10** (LineageOS 17.1) plus the `carsai-android`
+  launcher (nested phone-style window on X11).
 - **xfwm4 neon decorations** — generated title bars/buttons matching each
   of the four themes (GTK + window decorations switch together).
 - **First-boot welcome** — ASCII-art banner with neofetch, shortcut cheat
@@ -66,6 +67,33 @@ For the rationale and benchmarks behind these targets, see the [documentation](d
 - **`carsai-doctor`** — one-shot system report (idle RAM vs target, zram,
   services, themes) to attach to bug reports.
 - **Memory targets revised** — ≤ 800 MB idle, 2 GB minimum RAM (was 600 MB / 1 GB).
+
+## What's new in v0.1.2-alpha (on main)
+
+- **Install assistant** — "Install Carsai OS" now scans the PC (CPU, RAM,
+  disk, GPU, UEFI/BIOS, touchscreen, pen, battery, network) and lets you
+  enable/disable optional features (tablet mode, NVIDIA, Android 10,
+  printers, dev tools, offline AI, OpenCode, ArtCraft); the choices are
+  applied at first boot by `carsai-setup` (full flow:
+  [docs/09](docs/09-instalador-disco.md)).
+- **Windows 11-style desktop** — centred dock icons and the Windows key
+  opening the start menu; desktop icons open with a double click
+  (behaviour details: [docs/08](docs/08-shell-atalhos-e-statusbar.md)).
+- **Tablet mode** — `carsai-tablet-mode`: taller panels, larger DPI, longer
+  double-click time, on-screen keyboard; touch screens and stylus supported
+  out of the box ([docs/10](docs/10-modo-tablet-e-touch.md)).
+- **Android 10 by default** — Waydroid pinned to LineageOS 17.1, for PCs
+  with less than 8 GB of RAM ([docs/05](docs/05-compatibilidade-android.md)).
+- **All languages and time zones** — every locale precompiled
+  (`locales-all`) plus Noto CJK/emoji fonts; any language, zone and
+  keyboard layout selectable in the installer
+  ([docs/11](docs/11-idiomas-e-localizacao.md)).
+- **GitHub-first apps + AI** — Brave browser, LibreOffice (PT/EN), VLC
+  and system-care tools preinstalled; **Carsai App Store** installs
+  GitHub-published apps (OpenCode, Ollama, ArtCraft, RustyFiles) and
+  **Carsai AI** unifies online providers (OpenAI/OpenRouter/Groq/Gemini)
+  with offline Ollama models
+  ([docs/12](docs/12-aplicacoes-e-ia.md)).
 
 ## Releases
 

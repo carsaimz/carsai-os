@@ -37,6 +37,8 @@ stock com uma configuração coesa (anti-overengineering, ver cap. 06).
 
 **Painel 2 — dock (base, 46 px, auto-oculta):**
 
+- **Ícones centrados** (estilo Windows 11): dois separadores elásticos
+  sandwich os ícones do dock no centro da barra;
 - Launchers fixados: Terminal, Ficheiros (Thunar), Firefox ESR, Mousepad;
 - Tasklist agrupada (janelas abertas, ícones sem rótulos);
 - Botão "mostrar ambiente" no canto.

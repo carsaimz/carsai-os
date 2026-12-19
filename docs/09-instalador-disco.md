@@ -27,12 +27,25 @@ módulos custom do Debian). A sequência usa apenas módulos padrão do pacote
 
 1. Arrancar a ISO (live) — entra no XFCE com Carsai Neon;
 2. Abrir **"Instalar o Carsai OS"** (menu Whisker → Sistema) — o lançador
-   `carsai-installer.desktop` executa `pkexec calamares`
-   (`policykit-1-gnome` fornece o agente de autenticação);
-3. Assistente: idioma → teclado → particionamento → utilizador → resumo →
+   `carsai-installer.desktop` executa o **assistente de instalação**
+   (`carsai-install-assistant`);
+3. **Análise do PC**: o assistente mostra CPU, RAM, maior disco, GPU,
+   firmware (UEFI/BIOS), touchscreen, caneta, bateria e rede;
+4. **Recursos opcionais**: ativar/desativar modo tablet/touch, driver
+   NVIDIA, Android 10 (Waydroid), impressoras, Office e ferramentas de
+   desenvolvimento — as pré-selecções vêm da análise (ex.: touchscreen
+   detectado pré-ativa o modo tablet; GPU NVIDIA pré-ativa o driver);
+5. O assistente guarda as escolhas em `/tmp/carsai-features.json` e abre o
+   Calamares: idioma → teclado → particionamento → utilizador → resumo →
    instalar (o slideshow mostra o logo e o lema do produto);
-4. No fim, "Reiniciar agora" (checkbox opcional) e arrancar o sistema
-   instalado.
+6. No fim, "Reiniciar agora" (checkbox opcional) e arrancar o sistema
+   instalado; no **primeiro arranque**, o `carsai-setup` pergunta e aplica
+   os recursos escolhidos (com downloads), gravando o relatório em
+   `~/.config/carsai/setup.log`.
+
+> Sem `yad` na sessão (pouco provável) o assistente avança com todas as
+> opções desactivadas; `carsai-setup` também pode ser aberto a qualquer
+> momento pelo menu ("Configurar o Carsai OS").
 
 ## 9.3 O que a configuração faz
 
@@ -46,6 +59,8 @@ módulos custom do Debian). A sequência usa apenas módulos padrão do pacote
 | `modules/users.conf` | Utilizador em `sudo`, `netdev`, `plugdev`, etc.; sem password de root |
 | `modules/displaymanager.conf` | Configura o **LightDM** no sistema instalado |
 | `modules/bootloader.conf` | GRUB2 (BIOS + EFI), `efiBootLoader: "grub"`, sem fallback i386 |
+| `modules/services-systemd` | Após os serviços padrão, corre `shellprocess@carsai-features` |
+| `modules/carsai-features.conf` | Copia as escolhas do assistente (`/tmp/carsai-features.json`) para `/etc/carsai/features.json` no alvo — `dontChroot`, prefixo `-` (nunca aborta a instalação) |
 | `modules/finished.conf` | Reinício opcional no fim |
 | `branding/carsai/branding.desc` | Identidade: logo, cores do sidebar, URLs do projecto |
 | `branding/carsai/show.qml` | Slideshow mínimo (logo + texto neon) |
@@ -56,6 +71,9 @@ Pacotes acrescentados à ISO (ver
 (necessário ao `unpackfs`), `dosfstools` (partição EFI), `os-prober`
 (detecta Windows existente no GRUB), `grub-efi-amd64-bin` e `grub-pc-bin`
 (instalar nos dois modos de boot).
+O diálogo usa `yad` (lista principal). Os scripts do assistente
+(`carsai-install-assistant`, `carsai-features-apply`, `carsai-setup`) são
+instalados em `/usr/local/bin` pelo `scripts/build-iso.sh`.
 
 ## 9.4 Limites deliberados (v0.1.x)
 

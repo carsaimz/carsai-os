@@ -1,54 +1,25 @@
-#!/usr/bin/env bash
-# Carsai OS - apply the optional features chosen in the install assistant.
-# Reads /etc/carsai/features.conf (written before the Calamares install) and
-# runs the installers on first boot of the installed system, with network.
-# Every step asks before installing; failures never break the desktop.
-set -uo pipefail
+#!/bin/sh
+# carsai-features-apply - Calamares shellprocess helper.
+#
+# Copies the install assistant's choices (/tmp/carsai-features.json in the
+# live session) into the freshly installed system, so that carsai-setup can
+# apply them at first login. Called by /etc/calamares/modules/
+# carsai-features.conf with ${ROOT} as argument.
+set -u
 
-CONF=/etc/carsai/features.conf
-MARKER="$HOME/.config/carsai/features-applied"
-mkdir -p "${MARKER%/*}" 2>/dev/null || true
+ROOT_DIR="${1:-}"
+SRC=/tmp/carsai-features.json
 
-log() { printf '\n[carsai-features] %s\n' "$*"; }
+case "$ROOT_DIR" in
+	/*) ;;
+	*)
+		exit 0
+		;;
+esac
 
-[ -f "$CONF" ] || { log "sem features.conf; nada a fazer."; exit 0; }
-[ -f "$MARKER" ] && { log "features ja aplicadas antes; a sair."; exit 0; }
+[ -f "$SRC" ] || exit 0
 
-feature() { awk -F= -v k="$1" '$1 ~ k {print $2}' "$CONF" | head -1; }
+install -d -m 0755 "$ROOT_DIR/etc/carsai" || exit 0
+install -m 0644 "$SRC" "$ROOT_DIR/etc/carsai/features.json" || exit 0
 
-if [ "$(feature github_apps)" = "yes" ]; then
-	if command -v carsai-github-apps >/dev/null 2>&1; then
-		if curl -fsSI -m 6 https://github.com >/dev/null 2>&1; then
-			log "a instalar Rustyfiles + ArtCraft (GitHub releases)..."
-			carsai-github-apps all || log "aviso: falhou; corre 'carsai-github-apps'."
-		else
-			log "sem internet; corre 'carsai-github-apps' quando tiveres rede."
-		fi
-	fi
-fi
-
-if [ "$(feature android)" = "yes" ]; then
-	if [ ! -f /usr/local/share/carsai/install-waydroid.sh ]; then
-		log "install-waydroid.sh ausente; salta Android."
-	elif curl -fsSI -m 6 https://github.com >/dev/null 2>&1; then
-		log "a instalar o Android 10 (Waydroid)..."
-		bash /usr/local/share/carsai/install-waydroid.sh || \
-			log "aviso: falhou; corre 'bash /usr/local/share/carsai/install-waydroid.sh'."
-	else
-		log "sem internet; corre 'install-waydroid.sh' quando tiveres rede."
-	fi
-fi
-
-if [ "$(feature ollama)" = "yes" ]; then
-	if ! command -v ollama >/dev/null 2>&1; then
-		if curl -fsSI -m 6 https://github.com >/dev/null 2>&1; then
-			log "a instalar Ollama + modelo local (~2 GB)..."
-			carsai-ai-setup || log "aviso: falhou; corre 'carsai-ai-setup'."
-		else
-			log "sem internet; corre 'carsai-ai-setup' quando tiveres rede."
-		fi
-	fi
-fi
-
-touch "$MARKER"
-log "primeiro arranque concluido."
+exit 0

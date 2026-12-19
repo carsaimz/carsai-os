@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Carsai Tablet Mode
+Name[pt]=Modo Tablet do Carsai
+GenericName=Tablet mode toggle
+GenericName[pt]=Alternar modo tablet
+Comment=Bigger panels, larger text and on-screen keyboard for touch screens
+Comment[pt]=Paineis maiores, texto ampliado e teclado no ecran para telas touch
+Exec=/usr/local/bin/carsai-tablet-mode
+Icon=input-tablet
+Terminal=false
+Categories=Settings;Utility;
+Keywords=carsai;tablet;touch;pen;stylus;onboard;
+StartupNotify=true
