@@ -1,43 +1,41 @@
 # Carsai OS - GRUB live theme (overrides live-build default).
 # Background: ../splash.png (branding/boot/grub/splash.png).
+#
+# IMPORTANT (v0.1.4 fix): GRUB styled-box patterns (bar_style,
+# highlight_style, *_pixmap_style on boot_menu/progress_bar/box) MUST
+# contain the '*' wildcard - GRUB expands them into 9-slice parts
+# (pattern_*.png -> pattern_{c,n,ne,e,se,s,sw,w,nw}.png). A plain
+# filename makes GRUB abort the theme with:
+#   missing `*' in box pixmap pattern
+# which blocked every boot before v0.1.4. This theme therefore uses flat
+# colours only - no box pixmap patterns at all.
 desktop-image: "../splash.png"
 title-color: "#00E5FF"
 title-font: "Unifont Regular 16"
-title-text: "Carsai OS"
+title-text: ""
 message-font: "Unifont Regular 16"
+message-color: "#8A93B2"
 terminal-font: "Unifont Regular 16"
-
-#help bar at the bottom
-+ label {
-        top = 100%-46
-        left = 0
-        width = 100%
-        height = 20
-        text = "ENTER inicia a sessão live • nada é gravado no disco"
-        align = "center"
-        color = "#8A93B2"
-        font = "Unifont Regular 16"
-}
 
 #boot menu
 + boot_menu {
         left = 10%
         width = 80%
-        top = 42%
-        height = 42%
+        top = 40%
+        height = 44%
         item_color = "#8A93B2"
         item_font = "Unifont Regular 16"
         selected_item_color = "#00E5FF"
         selected_item_font = "Unifont Regular 16"
-        item_height = 32
-        item_spacing = 6
+        item_height = 34
+        item_spacing = 8
         item_padding = 4
         icon_width = 0
         icon_height = 0
         item_icon_space = 0
 }
 
-#boot menu progress bar
+#boot menu progress bar (auto-boot countdown / load progress)
 + progress_bar {
         id = "__progress__"
         left = 10%
@@ -49,6 +47,16 @@ terminal-font: "Unifont Regular 16"
         border_color = "#262640"
         text_color = "#8A93B2"
         show_text = false
-        bar_style = "progress_bar"
-        highlight_style = "highlight"
+}
+
+#help bar at the bottom
++ label {
+        top = 100%-46
+        left = 0
+        width = 100%
+        height = 20
+        text = "ENTER inicia a sessão live • nada é gravado no disco"
+        align = "center"
+        color = "#8A93B2"
+        font = "Unifont Regular 16"
 }
